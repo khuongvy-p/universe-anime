@@ -192,6 +192,12 @@ var _zoom_ticks: int = 0
 var _bg_dim_ticks: int = 0
 var _flash_ticks: int = 0
 var _impact_ticks: int = 0
+var _silence_ticks: int = 0
+var _bus_saved_db: float = 0.0
+var _boom_td: TimelineData = null
+var _boom_key: String = ""
+var _boom_vol: float = 1.0
+var _boom_pitch: float = 1.0
 var _accum: float = 0.0
 var _wave_clear_cd: int = 0
 var _slowmo_ticks: int = 0
@@ -1377,6 +1383,9 @@ func _clear_fx() -> void:
 	_bg_dim_ticks = 0
 	_flash_ticks = 0
 	_impact_ticks = 0
+	if _silence_ticks > 0:
+		_silence_ticks = 0
+		AudioServer.set_bus_volume_db(0, _bus_saved_db)
 	_shake_ticks = 0
 	_shake_max_ticks = 1
 	_zoom_ticks = 0
@@ -1494,39 +1503,62 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 	var sh := float(cfg.get("shake", 0.0))
 	var launch_y := float(cfg.get("launch_y", 0.0))
 	var blow_dir := Vector2(attacker_facing, clampf(-launch_y / 420.0, -0.68, 0.25))
-	var sh_ticks := 10 if dmg >= 80.0 else (6 if dmg >= 40.0 else 4)
 
 	if bool(res.get("blocked", false)):
 		spawn_callout(target.global_position + Vector2(0, -target.height), "BLOCKED", Color(0.45, 0.88, 1.0))
 		spawn_damage_number(target.global_position + Vector2(0, -target.height), maxf(3.0, dmg * 0.12), Color(0.55, 0.88, 1.0))
 		_play_td_snd(src_td, hs, 0.65, 1.48)
-		trigger_shake_dir(maxf(3.0, sh * 0.5), 4, Vector2(attacker_facing, 0.0))
+		target.hitstop_ticks = 3
 		return true
+
+	# Determine 3-tier hit impact: Light (3-4t, no shake) | Combo Finisher (7-9t, dir shake + mild zoom) | Break/Super (12-18t, dark bg + invert + audio silence beat)
+	var atk_mv := ""
+	var atk_cost := 0
+	if is_instance_valid(player) and src_td == td and target.is_enemy:
+		atk_mv = player.current_move
+		if not atk_mv.is_empty():
+			atk_cost = int(src_td.get_move(atk_mv).get("power_cost", 0))
+	var is_super_break := bool(res.get("armor_broken", false)) or base_dmg >= 110.0 or (atk_cost >= 2000 and base_dmg >= 55.0)
+	var is_finisher := (not is_super_break) and (base_dmg >= 45.0 or launch_y >= 260.0 or atk_mv in ["combo3", "combo4", "combo5", "launcher"])
+	var tier := 3 if is_super_break else (2 if is_finisher else 1)
 
 	if bool(res.get("armor_broken", false)):
 		spawn_callout(target.global_position + Vector2(0, -target.height), "ARMOR BREAK!", Color(1.0, 0.78, 0.16))
-		trigger_impact_frame(4)
+		trigger_silence_beat(10)
+		trigger_bg_dim(Color(0.0, 0.0, 0.02, 0.72), 24)
+		trigger_impact_frame(5)
 		trigger_flash(Color(1.0, 0.82, 0.25, 0.72), 10)
+		trigger_zoom(1.15, 22)
 		trigger_shake_dir(18.0, 16, blow_dir)
-		_play_td_snd(src_td, hs, 1.05, 0.68)
-		target.hitstop_ticks = maxi(target.hitstop_ticks, 9)
+		_queue_boom_snd(src_td, hs, 1.12, 0.66)
+		target.hitstop_ticks = 16
+	elif tier == 3:
+		trigger_silence_beat(9)
+		trigger_bg_dim(Color(0.0, 0.0, 0.02, 0.68), 20)
+		trigger_impact_frame(4)
+		trigger_zoom(1.13, 18)
+		trigger_shake_dir(maxf(14.0, sh), 13, blow_dir)
+		_queue_boom_snd(src_td, hs, 1.08, 0.84)
+		target.hitstop_ticks = 14
 	elif bool(res.get("counter", false)):
 		spawn_callout(target.global_position + Vector2(0, -target.height), "COUNTER!", Color(1.0, 0.35, 0.28))
-		trigger_impact_frame(3)
-		_play_td_snd(src_td, hs, 1.05, 1.12)
-	elif dmg >= 80.0:
-		trigger_impact_frame(3)
-		target.hitstop_ticks = maxi(target.hitstop_ticks, 5)
-		_play_td_snd(src_td, hs, 1.02, 0.90)
-	elif dmg >= 60.0:
-		trigger_impact_frame(2)
-		_play_td_snd(src_td, hs, 0.98, 0.95)
+		trigger_zoom(1.09, 14)
+		trigger_shake_dir(maxf(8.5, sh), 9, blow_dir)
+		_play_td_snd(src_td, hs, 1.04, 1.12)
+		target.hitstop_ticks = 8
+	elif tier == 2:
+		trigger_zoom(1.07, 12)
+		trigger_shake_dir(clampf(maxf(6.5, sh), 6.5, 11.5), 8, blow_dir)
+		_play_td_snd(src_td, hs, 0.98, 0.94)
+		target.hitstop_ticks = 8 if base_dmg >= 65.0 else 7
 	else:
-		_play_td_snd(src_td, hs, 0.92, 1.0)
+		# Light hit: 3-4t hitstop, small spark, NO camera shake!
+		_play_td_snd(src_td, hs, 0.86, 1.02)
+		target.hitstop_ticks = 4 if base_dmg >= 28.0 else 3
 
 	if not target.is_enemy:
 		# Player got hit by Boss!
-		trigger_shake_dir(maxf(6.0, sh), maxi(8, sh_ticks), blow_dir)
+		trigger_shake_dir(maxf(7.0, sh), 9 if tier >= 2 else 5, blow_dir)
 		spawn_damage_number(target.global_position + Vector2(0, -target.height), dmg, Color(1.0, 0.28, 0.28))
 		return true
 
@@ -1543,20 +1575,18 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 		_combo_sub_lbl.text = "%d DMG  •  %d%%" % [int(round(_combo_dmg_total)), int(round(_combo_scale_now * 100.0))]
 	var sp := str(cfg.get("spark", ""))
 	if not sp.is_empty():
-		var sc := float(cfg.get("spark_sc", 0.5))
+		var sc := float(cfg.get("spark_sc", 0.5)) * (0.72 if tier == 1 else (1.05 if tier == 2 else 1.32))
 		spawn_vfx(src_td, {
 			"anim": sp, "pos": [0.0, -56.0], "scale": [sc, sc],
-			"life": 18, "blend": "add", "bind": "world", "z": 24,
+			"life": 14 if tier == 1 else 18, "blend": "add", "bind": "world", "z": 24,
 		}, target, attacker_facing)
-	if sh > 0.0 or dmg >= 80.0:
-		trigger_shake_dir(maxf(sh, 10.0 if dmg >= 80.0 else sh), sh_ticks, blow_dir)
 	var pg := float(cfg.get("pgain", 0.0))
 	if arena_mode != "free" and has_node("/root/GameManager"):
 		pg *= float(get_node("/root/GameManager").energy_gain_multiplier)
 	if pg > 0.0 and player != null:
 		player.gain_power(pg)
-	var d_col := Color(1.0, 0.78, 0.22) if bool(res.get("armor_hit", false)) else (Color(0.95, 0.45, 1.0) if dmg >= 60 else Color(1.0, 0.92, 0.38))
-	spawn_damage_number(target.global_position + Vector2(0, -target.height), dmg * (1.35 if bool(res.get("counter", false)) else 1.0), d_col)
+	var d_col := Color(1.0, 0.78, 0.22) if bool(res.get("armor_hit", false)) else (Color(0.95, 0.45, 1.0) if tier >= 2 else Color(1.0, 0.92, 0.38))
+	spawn_damage_number(target.global_position + Vector2(0, -target.height), dealt_final, d_col)
 	return true
 
 
@@ -1706,6 +1736,26 @@ func trigger_impact_frame(ticks: int = 3) -> void:
 		_impact_rect.visible = true
 		_impact_mat.set_shader_parameter("invert", 1.0 if (ticks >= 3) else 0.0)
 		_impact_mat.set_shader_parameter("strength", 0.92)
+
+
+func trigger_silence_beat(ticks: int = 10) -> void:
+	if _silence_ticks <= 0:
+		_bus_saved_db = AudioServer.get_bus_volume_db(0)
+	_silence_ticks = maxi(_silence_ticks, ticks)
+	AudioServer.set_bus_volume_db(0, -48.0)
+
+
+func _queue_boom_snd(src_td: TimelineData, key: String, vol: float, pitch: float) -> void:
+	_boom_td = src_td
+	_boom_key = key
+	_boom_vol = vol
+	_boom_pitch = pitch
+
+
+func _exit_tree() -> void:
+	if _silence_ticks > 0:
+		_silence_ticks = 0
+		AudioServer.set_bus_volume_db(0, _bus_saved_db)
 
 
 func trigger_shake(amp: float, ticks: int) -> void:
@@ -2058,6 +2108,15 @@ func step_60hz(dt: float) -> void:
 		if _pending_result_ticks == 0:
 			_show_result_panel(_pending_result_win)
 			return
+
+	if _silence_ticks > 0:
+		_silence_ticks -= 1
+		if _silence_ticks == 0:
+			AudioServer.set_bus_volume_db(0, _bus_saved_db)
+			if _boom_td != null and not _boom_key.is_empty():
+				_play_td_snd(_boom_td, _boom_key, _boom_vol, _boom_pitch)
+				_boom_td = null
+				_boom_key = ""
 
 	if _slowmo_ticks > 0:
 		_slowmo_ticks -= 1
