@@ -4,8 +4,6 @@ extends Node
 signal character_changed(data: CharacterData)
 signal buffs_changed()
 
-const LUFFY_DATA_PATH := "res://data/characters/luffy_g5.tres"
-
 var selected_universe: CharacterData.UniverseId = CharacterData.UniverseId.ONE_PIECE
 var selected_character_data: CharacterData = null
 var selected_roster_idx: int = 3  # 0=Gojo, 1=Boruto, 2=Yuno, 3=Luffy (matches Gojo25DArena ROSTER)
@@ -170,7 +168,7 @@ func get_assist_for(data: CharacterData) -> CharacterData:
 	return data
 
 
-func apply_soul_orb(orb: SoulOrbData, player: BaseCharacter = null) -> void:
+func apply_soul_orb(orb: SoulOrbData, player = null) -> void:
 	if orb == null:
 		return
 	if orb.effect_type == SoulOrbData.EffectType.HEAL_PERCENT:
