@@ -61,6 +61,7 @@ var blockstun_ticks: int = 0
 var down_ticks: int = 0
 var invuln_ticks: int = 0
 var vanish_cd: int = 0
+var perfect_counter_ticks: int = 0
 var hitstop_ticks: int = 0
 var hitstop_dir: float = 1.0
 var afterimage_ticks: int = 0
@@ -255,6 +256,10 @@ func queue_move(mid: String) -> void:
 		if arena.try_z_vanish(self):
 			return
 	if mid == "combo_auto":
+		if not is_enemy and not is_assist and perfect_counter_ticks > 0 and arena != null and arena.has_method("trigger_perfect_counter"):
+			perfect_counter_ticks = 0
+			arena.trigger_perfect_counter(self)
+			return
 		if height > 6.0:
 			var cur_air := data.get_move(current_move) if current_move.begins_with("air_atk") else {}
 			var next_air := str(cur_air.get("next", ""))
@@ -349,6 +354,7 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	if dead:
 		return
 	vanish_cd = maxi(0, vanish_cd - 1)
+	perfect_counter_ticks = maxi(0, perfect_counter_ticks - 1)
 
 	if is_assist:
 		_assist_life -= 1
@@ -417,6 +423,8 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 		_sprite.modulate = Color(1.5, 0.85, 0.35, 1.0) if (guard_broken_ticks % 10 < 5) else base_tint
 	elif is_telegraphing and _sprite != null:
 		_sprite.modulate = Color(2.3, 0.35, 0.35, 1.0) if (ai_telegraph_ticks % 6 < 3) else Color(1.6, 0.45, 0.45, 1.0)
+	elif perfect_counter_ticks > 0 and _sprite != null:
+		_sprite.modulate = Color(0.62, 1.28, 1.68, 1.0) if (perfect_counter_ticks % 8 < 4) else Color(0.82, 1.12, 1.38, 1.0)
 	elif _sprite != null:
 		_sprite.modulate = base_tint
 

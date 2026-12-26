@@ -1703,18 +1703,26 @@ func try_z_vanish(fighter: TimelineFighter25D) -> bool:
 			var dist_x := absf(e.global_position.x - fighter.global_position.x)
 			var dist_z := absf(e.global_position.y - fighter.global_position.y)
 			if dist_x <= 240.0 and dist_z <= 95.0:
+				var is_perfect: bool = (e.is_telegraphing and e.ai_telegraph_ticks <= 4) or (not e.current_move.is_empty() and e.move_tick >= 4 and e.move_tick <= 12)
 				fighter.global_position = clamp_floor_pos(e.global_position + Vector2(-e.facing * 92.0, 0.0))
 				fighter.facing = e.facing
 				fighter.invuln_ticks = 30
-				fighter.afterimage_ticks = 22
-				fighter.gain_power(250.0)
+				fighter.afterimage_ticks = 28 if is_perfect else 22
+				fighter.gain_power(350.0 if is_perfect else 250.0)
 				_run_vanishes += 1
-				_slowmo_ticks = 18
-				trigger_impact_frame(2)
-				trigger_flash(Color(0.85, 0.96, 1.0, 0.65), 8)
+				if is_perfect:
+					_slowmo_ticks = 36
+					fighter.perfect_counter_ticks = 120
+					trigger_bg_dim(Color(0.05, 0.24, 0.52, 0.54), 48)
+					trigger_impact_frame(2)
+					trigger_flash(Color(0.55, 0.90, 1.0, 0.52), 8)
+					flash_hint("NÉ HOÀN HẢO! BẤM [J] PHẢN CÔNG!")
+				else:
+					_slowmo_ticks = 16
+					trigger_flash(Color(0.85, 0.96, 1.0, 0.48), 6)
+					flash_hint("Z-VANISH! +250 NĂNG LƯỢNG")
 				if not fighter.data.vanish_snd.is_empty():
 					fighter.play_snd(fighter.data.vanish_snd, 0.95)
-				flash_hint("Z-VANISH! +250 NĂNG LƯỢNG")
 				fighter.vanish_cd = 90
 				return true
 	return false
@@ -2537,6 +2545,44 @@ func _toggle_bgm_mute() -> void:
 		var muted: bool = get_node("/root/AudioManager").toggle_bgm_mute()
 		if _mute_btn != null:
 			_mute_btn.text = "[N] Nhạc: TẮT" if muted else "[N] Nhạc: BẬT"
+
+
+func trigger_perfect_counter(attacker: TimelineFighter25D) -> void:
+	if not is_instance_valid(attacker):
+		return
+	var target: TimelineFighter25D = null
+	var best_d := 1e9
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead:
+			var d: float = e.global_position.distance_to(attacker.global_position)
+			if d < best_d:
+				best_d = d
+				target = e
+	attacker.start_move("launcher" if attacker.data.moves.has("launcher") else "combo3")
+	attacker.afterimage_ticks = 18
+	if is_instance_valid(target) and best_d <= 240.0:
+		attacker.facing = 1.0 if target.global_position.x >= attacker.global_position.x else -1.0
+		attacker.global_position = clamp_floor_pos(target.global_position + Vector2(-attacker.facing * 64.0, 0.0))
+		spawn_callout(target.global_position + Vector2(0, -118), "PHẢN CÔNG!", Color(0.45, 0.95, 1.0))
+		_register_hit(target, {
+			"dmg": 95.0, "kb_x": 120.0, "launch_y": 490.0,
+			"stun": 0.65, "hitstop": 0.14, "armor_dmg": 140.0,
+			"spark": _find_spark(attacker.data), "spark_sc": 0.85, "shake": 11.0,
+		}, attacker.facing, attacker.data)
+		# Crisp rising cyan-white crescent slash
+		var sl := Line2D.new()
+		sl.width = 14.0
+		sl.default_color = Color(0.48, 0.95, 1.0, 0.96)
+		for i in 12:
+			var a := lerpf(-0.9, 1.35, float(i) / 11.0)
+			sl.add_point(Vector2(cos(a) * 68.0 * attacker.facing, -58.0 - sin(a) * 86.0))
+		sl.global_position = attacker.global_position
+		sl.z_index = 28
+		_actors.add_child(sl)
+		var tw := sl.create_tween()
+		tw.tween_property(sl, "modulate:a", 0.0, 0.34)
+		tw.tween_callback(sl.queue_free)
+	trigger_flash(Color(0.45, 0.92, 1.0, 0.32), 6)
 
 
 func trigger_dash_lightning(origin: Vector2, f_sign: float) -> void:
