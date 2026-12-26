@@ -9,6 +9,7 @@ const BG_ICE := preload("res://assets/backgrounds/domain_ice.png")
 const ORB_PICKER_SCENE := preload("res://scenes/SoulOrbPickerUI.tscn")
 const DIALOGUE_SCENE := preload("res://scenes/DialogueUI.tscn")
 const FLOOR_RECT := Rect2(-520, -60, 1040, 290)
+const FLOOR_RECT_DUNGEON := Rect2(-520, -60, 2120, 290)
 const CANONICAL_NAMES := ["Gojo Satoru", "Boruto Uzumaki", "Yuno Royal Knight", "Luffy Gear 5"]
 const ASSIST_COOLDOWN := 10.0
 
@@ -72,8 +73,13 @@ var enemies: Array = []
 var vfxs: Array = []
 
 var _actors: Node2D = null
+var _props_layer: ArenaProps = null
 var _telegraph_layer: ArenaZTelegraph = null
 var _screen_fx: Node2D = null
+var _zone_min_x: float = -520.0
+var _zone_max_x: float = 520.0
+var _go_lbl: Label = null
+var _go_ticks: int = 0
 var _backdrop: ArenaBackdrop25D = null
 var _cam: Camera2D = null
 var _bg_dim: ColorRect = null
@@ -280,7 +286,7 @@ func _ready() -> void:
 
 	_backdrop = ArenaBackdrop25D.new()
 	_backdrop.sky_texture = BG_ICE
-	_backdrop.floor_rect = FLOOR_RECT
+	_backdrop.floor_rect = FLOOR_RECT_DUNGEON if arena_mode == "dungeon" else FLOOR_RECT
 	_backdrop.accent_color = td.accent
 	add_child(_backdrop)
 	_backdrop._camera = _cam
@@ -298,6 +304,10 @@ func _ready() -> void:
 	_actors = Node2D.new()
 	_actors.y_sort_enabled = true
 	add_child(_actors)
+
+	_props_layer = ArenaProps.new()
+	_props_layer.arena = self
+	add_child(_props_layer)
 
 	_telegraph_layer = ArenaZTelegraph.new()
 	_telegraph_layer.arena = self
@@ -562,6 +572,21 @@ func _build_hud() -> void:
 	_timer_lbl.add_theme_constant_override("outline_size", 7)
 	_timer_lbl.visible = false
 	root.add_child(_timer_lbl)
+
+	_go_lbl = Label.new()
+	_go_lbl.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_go_lbl.offset_left = -210.0
+	_go_lbl.offset_right = -36.0
+	_go_lbl.offset_top = -36.0
+	_go_lbl.offset_bottom = 26.0
+	_go_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_go_lbl.text = "GO  ➜"
+	_go_lbl.add_theme_font_size_override("font_size", 42)
+	_go_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.22))
+	_go_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_go_lbl.add_theme_constant_override("outline_size", 8)
+	_go_lbl.visible = false
+	root.add_child(_go_lbl)
 
 	_combo_lbl = Label.new()
 	_combo_lbl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -1146,10 +1171,20 @@ func _spawn_wave(num: int) -> void:
 			_boss_hud.visible = false
 		if has_node("/root/AudioManager"):
 			get_node("/root/AudioManager").set_music_state(AudioManager.MusicState.DUNGEON)
+		if _backdrop != null:
+			_backdrop.floor_rect = FLOOR_RECT_DUNGEON
+		var z_off := float(run_stage) * 560.0
+		_zone_min_x = -520.0 + z_off
+		_zone_max_x = 520.0 + z_off
+		if _props_layer != null:
+			_props_layer.clear_all()
+			_props_layer.spawn_crates([Vector2(-80.0 + z_off, 175.0), Vector2(360.0 + z_off, -2.0)])
 		if is_instance_valid(player):
-			player.position = Vector2(-190, 95)
+			player.position = Vector2(-190.0 + z_off, 95)
 			player.facing = 1.0
-		var m_spots := [Vector2(170, 95), Vector2(290, 20), Vector2(270, 175)]
+		if run_stage >= 1:
+			_go_ticks = 95
+		var m_spots := [Vector2(170.0 + z_off, 95), Vector2(290.0 + z_off, 20), Vector2(270.0 + z_off, 175)]
 		var m_tints := [Color(0.84, 0.68, 0.94, 1.0), Color(0.95, 0.62, 0.72, 1.0), Color(0.64, 0.80, 0.98, 1.0)]
 		for i in m_spots.size():
 			var e := TimelineFighter25D.new()
@@ -1166,9 +1201,18 @@ func _spawn_wave(num: int) -> void:
 	if arena_mode != "free" and run_stage == 2:
 		_clear_fx()
 		duel_mode = true
+		var z_off_b := 1080.0 if arena_mode == "dungeon" else 0.0
+		_zone_min_x = (-520.0 + z_off_b) if arena_mode == "dungeon" else FLOOR_RECT.position.x
+		_zone_max_x = (520.0 + z_off_b) if arena_mode == "dungeon" else FLOOR_RECT.end.x
+		if _backdrop != null:
+			_backdrop.floor_rect = FLOOR_RECT_DUNGEON if arena_mode == "dungeon" else FLOOR_RECT
+		if _props_layer != null:
+			_props_layer.clear_all()
+			if arena_mode == "dungeon":
+				_props_layer.spawn_crates([Vector2(-320.0 + z_off_b, 175.0), Vector2(320.0 + z_off_b, -5.0)])
 		_wave_lbl.text = "BOSS RUSH" if arena_mode == "boss_rush" else "PHÒNG BOSS"
 		if is_instance_valid(player):
-			player.position = Vector2(-190, 95)
+			player.position = Vector2(-190.0 + z_off_b, 95)
 			player.facing = 1.0
 			player.floor_vel = Vector2.ZERO
 			player.move_vel = Vector2.ZERO
@@ -1182,7 +1226,7 @@ func _spawn_wave(num: int) -> void:
 		var btd: TimelineData = roster_data[boss_slot]
 		var bhp := 1650.0 * (1.35 if run_diff == 2 else 1.0)
 		var b := TimelineFighter25D.new()
-		b.position = Vector2(190, 95)
+		b.position = Vector2(190.0 + z_off_b, 95)
 		b.ai_target = player
 		b.facing = -1.0
 		b.immortal = (run_diff == 0)
@@ -1406,8 +1450,10 @@ func _play_td_snd(src_td: TimelineData, key: String, vol: float = 0.95, pitch: f
 
 
 func clamp_floor_pos(p: Vector2) -> Vector2:
+	var min_x := _zone_min_x if arena_mode == "dungeon" else FLOOR_RECT.position.x
+	var max_x := _zone_max_x if arena_mode == "dungeon" else FLOOR_RECT.end.x
 	return Vector2(
-		clampf(p.x, FLOOR_RECT.position.x + 28.0, FLOOR_RECT.end.x - 28.0),
+		clampf(p.x, min_x + 28.0, max_x - 28.0),
 		clampf(p.y, FLOOR_RECT.position.y + 18.0, FLOOR_RECT.end.y - 16.0)
 	)
 
@@ -1811,6 +1857,8 @@ func check_melee_hit(attacker: TimelineFighter25D, cfg: Dictionary) -> bool:
 	var hmax := float(cfg.get("hmax", 160.0))
 	var cx := attacker.global_position.x + ox + rx
 	var cz := attacker.global_position.y
+	if _props_layer != null and not attacker.is_enemy:
+		_props_layer.damage_crates_in_box(cx, cz, wx + 24.0, lz)
 	var targets: Array = [player] if attacker.is_enemy else enemies
 	var hit_any := false
 	for e in targets:
@@ -1830,6 +1878,8 @@ func check_vfx_hit(vfx: TimelineVFX, cfg: Dictionary) -> bool:
 	var hmin := float(cfg.get("hmin", -40.0))
 	var hmax := float(cfg.get("hmax", 240.0))
 	var from_enemy: bool = is_instance_valid(vfx.caster) and bool(vfx.caster.is_enemy)
+	if _props_layer != null and not from_enemy:
+		_props_layer.damage_crates_in_box(vfx.global_position.x, vfx.floor_z, wx + 26.0, lz)
 	var targets: Array = [player] if from_enemy else enemies
 	var hit_any := false
 	for e in targets:
@@ -2456,13 +2506,24 @@ func step_60hz(dt: float) -> void:
 				_cutin_node.visible = false
 				_sky_owner_td = null
 
-	# Dynamic MUGEN Duel Camera (tracks midpoint + zooms in close!)
-	var cam_tgt := Vector2(clampf(player.global_position.x * 0.22, -110.0, 110.0), 10.0)
+	if _props_layer != null:
+		_props_layer.step_pickups(dt, player)
+
+	if _go_ticks > 0:
+		_go_ticks -= 1
+		if _go_lbl != null:
+			_go_lbl.visible = ((_go_ticks % 16) < 10)
+			if _go_ticks == 0:
+				_go_lbl.visible = false
+
+	# Dynamic MUGEN Duel Camera (tracks midpoint + zooms in close; scrolls across 2120px dungeon!)
+	var zone_cx := (_zone_min_x + _zone_max_x) * 0.5
+	var cam_tgt := Vector2(clampf(player.global_position.x, _zone_min_x + 360.0, _zone_max_x - 360.0) if arena_mode == "dungeon" else clampf(player.global_position.x * 0.22, -110.0, 110.0), 10.0)
 	var desired_zoom := _zoom_target
 	if duel_mode and is_instance_valid(active_boss) and not active_boss.dead:
 		var mid_x := (player.global_position.x + active_boss.global_position.x) * 0.5
 		var dist_x := absf(player.global_position.x - active_boss.global_position.x)
-		cam_tgt = Vector2(clampf(mid_x * 0.55, -165.0, 165.0), 10.0)
+		cam_tgt = Vector2(clampf(mid_x, zone_cx - 165.0, zone_cx + 165.0) if arena_mode == "dungeon" else clampf(mid_x * 0.55, -165.0, 165.0), 10.0)
 		if _zoom_ticks <= 0:
 			desired_zoom = clampf(remap(dist_x, 120.0, 720.0, 1.22, 0.96), 0.96, 1.22)
 	if _zoom_ticks > 0:
