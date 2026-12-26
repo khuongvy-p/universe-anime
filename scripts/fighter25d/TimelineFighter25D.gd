@@ -90,6 +90,8 @@ var ai_telegraph_ticks: int = 0
 var ai_attacking_ticks: int = 0
 var ai_ult_cd: float = 9.0
 var ai_pending_move: String = ""
+var _ai_blink_cd: float = 4.2
+var _ai_alt_cd: float = 2.6
 var is_telegraphing: bool = false
 var ai_target = null
 var _enemy_hp_bg: ColorRect = null
@@ -314,6 +316,9 @@ func start_move(mid: String) -> void:
 	move_vel_ticks = 0
 	floor_vel = Vector2.ZERO
 	if mid == "dash":
+		if not is_enemy and not is_assist and arena != null and arena.arena_mode != "free" and has_node("/root/GameManager"):
+			if bool(get_node("/root/GameManager").has_dash_lightning) and arena.has_method("trigger_dash_lightning"):
+				arena.trigger_dash_lightning(global_position, facing)
 		var inp_dir: Vector2 = arena.get_move_input() if (not is_enemy and arena != null and arena.has_method("get_move_input")) else Vector2(facing, 0)
 		if inp_dir.length_squared() < 0.05:
 			inp_dir = Vector2(facing, 0)
@@ -323,6 +328,10 @@ func start_move(mid: String) -> void:
 		squash_scale = Vector2(1.16, 0.86)
 	elif mid == "launcher":
 		squash_scale = Vector2(0.88, 1.15)
+	if not is_enemy and not is_assist and mid in ["combo3", "combo4", "combo5", "launcher"]:
+		if arena != null and arena.arena_mode != "free" and has_node("/root/GameManager"):
+			if bool(get_node("/root/GameManager").has_combo3_shockwave) and arena.has_method("trigger_combo_shockwave"):
+				arena.trigger_combo_shockwave(self)
 
 	move_started.emit(mid, str(mv.get("label", mid)))
 	_process_move_tick()
@@ -389,12 +398,13 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 		if combo_reset_ticks == 0:
 			combo_hits_taken = 0
 
-	# Boss Super Armor regeneration
+	# Boss Super Armor regeneration (Luffy bruiser recovers slightly faster!)
 	if is_boss and max_armor > 0.0 and guard_broken_ticks <= 0:
 		if armor_regen_ticks > 0:
 			armor_regen_ticks -= 1
 		elif armor < max_armor:
-			armor = minf(max_armor, armor + 26.0 * dt)
+			var regen_rate := 34.0 if (data != null and data.slug == "luffy") else 26.0
+			armor = minf(max_armor, armor + regen_rate * dt)
 			armor_changed.emit(armor, max_armor)
 
 	# Visual tint feedback (gold on armor tank, red telegraph, white hit flash)
@@ -648,51 +658,189 @@ func _step_boss_ai(dt: float) -> void:
 
 	facing = 1.0 if diff.x >= 0.0 else -1.0
 
-	# Phase 2 Ultimate when ready!
-	if boss_phase >= 2 and ai_ult_cd <= 0.0 and adz <= 120.0:
+	# Phase 2 Ultimate when ready! (4 distinct boss personalities!)
+	var slug := data.slug if data != null else ""
+	_ai_blink_cd = maxf(0.0, _ai_blink_cd - dt * spd)
+	_ai_alt_cd = maxf(0.0, _ai_alt_cd - dt * spd)
+
+	if boss_phase >= 2 and ai_ult_cd <= 0.0 and adz <= 125.0:
 		var ult_key := str(data.bindings.get("O", ""))
+		if slug == "gojo" and randf() < 0.45 and data.moves.has(str(data.bindings.get("I", ""))):
+			ult_key = str(data.bindings.get("I", ""))
+		elif slug == "luffy" and randf() < 0.35 and data.moves.has(str(data.bindings.get("shift_I", ""))):
+			ult_key = str(data.bindings.get("shift_I", ""))
 		if not ult_key.is_empty() and data.moves.has(ult_key):
-			ai_ult_cd = 13.0
+			ai_ult_cd = 11.0 if slug == "boruto" else 13.0
 			is_telegraphing = true
-			ai_telegraph_ticks = 38
+			ai_telegraph_ticks = 34 if slug == "boruto" else 38
 			ai_pending_move = ult_key
 			if arena != null and arena.has_method("flash_hint"):
 				arena.flash_hint("CẢNH BÁO! BOSS TUNG TUYỆT CHIÊU — [H] ĐỠ / [Space] Z-VANISH!")
 			return
 
-	# Reactive block if player is swinging close in front! (fair ~20% chance, never turtles every special)
-	if adx <= 135.0 and adz <= 55.0 and not ai_target.current_move.is_empty() and guard_broken_ticks <= 0 and randf() < 0.008:
+	# Reactive block (Gojo sharper tactical defense; Luffy rarely turtles)
+	var guard_prob := 0.015 if slug == "gojo" else (0.004 if slug == "luffy" else 0.009)
+	if adx <= 135.0 and adz <= 55.0 and not ai_target.current_move.is_empty() and guard_broken_ticks <= 0 and randf() < guard_prob:
 		ai_guard_ticks = 22
 		return
 
-	if adx <= 130.0 and adz <= 48.0:
-		floor_vel = Vector2.ZERO
-		play_anim(data.idle_anim)
-		if ai_cd <= 0.0:
-			is_telegraphing = true
-			ai_telegraph_ticks = 22 if boss_phase >= 2 else 28
-			ai_pending_move = "melee"
-			var m1 := data.get_move("combo1")
-			force_anim(str(m1["anims"][0].get("anim", data.idle_anim)) if not m1.is_empty() and m1.get("anims", []).size() > 0 else data.idle_anim)
-	elif adx >= 200.0 and adz <= 68.0 and ai_cd <= 0.0:
-		# Throw real character special from mid/far range!
-		var sp_key := str(data.bindings.get("L", ""))
-		if not sp_key.is_empty() and data.moves.has(sp_key) and randf() < 0.65:
-			is_telegraphing = true
-			ai_telegraph_ticks = 24
-			ai_pending_move = sp_key
-			force_anim(data.idle_anim)
-		else:
-			# Dash close!
-			move_vel = Vector2(facing * 640.0 * spd, 0.0)
-			move_vel_ticks = 12
-			afterimage_ticks = 14
-			ai_cd = 0.9
-	else:
-		var tx := signf(diff.x) * (data.move_speed_x * 0.56 * spd) if adx > 95.0 else 0.0
-		var tz := signf(diff.y) * (data.move_speed_z * 0.68 * spd) if adz > 20.0 else 0.0
-		floor_vel = Vector2(tx, tz)
-		play_anim(data.walk_anim)
+	# Personality-driven combat loop!
+	match slug:
+		"gojo":
+			# LIMITLESS TACTICIAN: blinks behind player when cornered, keeps mid-far spacing, fires Red/Blue
+			if adx < 115.0 and _ai_blink_cd <= 0.0 and ai_cd <= 0.35:
+				_ai_blink_cd = 4.6
+				var target_x: float = ai_target.global_position.x - ai_target.facing * 185.0
+				global_position = Vector2(target_x, ai_target.global_position.y)
+				_clamp_to_arena()
+				afterimage_ticks = 16
+				ai_cd = 0.55
+				play_snd(data.vanish_snd, 0.78)
+				if arena != null and arena.has_method("spawn_callout"):
+					arena.spawn_callout(global_position + Vector2(0, -108), "LIMITLESS BLINK", Color(0.45, 0.88, 1.0))
+				return
+			if adx >= 175.0 and adz <= 72.0 and ai_cd <= 0.0:
+				var pick_k := "U" if (randf() < 0.45 and data.moves.has(str(data.bindings.get("U", "")))) else "L"
+				var mv_g := str(data.bindings.get(pick_k, ""))
+				if not mv_g.is_empty() and data.moves.has(mv_g):
+					is_telegraphing = true
+					ai_telegraph_ticks = 22
+					ai_pending_move = mv_g
+					force_anim(data.idle_anim)
+					return
+			if adx <= 128.0 and adz <= 48.0 and ai_cd <= 0.0:
+				is_telegraphing = true
+				ai_telegraph_ticks = 20 if boss_phase >= 2 else 26
+				ai_pending_move = "melee"
+				var m1 := data.get_move("combo1")
+				force_anim(str(m1["anims"][0].get("anim", data.idle_anim)) if not m1.is_empty() and m1.get("anims", []).size() > 0 else data.idle_anim)
+			else:
+				var want_back := (adx < 160.0 and _ai_blink_cd > 1.5)
+				var tx_g := (-signf(diff.x) if want_back else signf(diff.x)) * (data.move_speed_x * 0.56 * spd) if (want_back or adx > 215.0) else 0.0
+				var tz_g := signf(diff.y) * (data.move_speed_z * 0.70 * spd) if adz > 20.0 else 0.0
+				floor_vel = Vector2(tx_g, tz_g)
+				play_anim(data.walk_anim if floor_vel.length_squared() > 10.0 else data.idle_anim)
+
+		"boruto":
+			# SPEED BLITZ STRIKER: aggressive Z-flanks, short cooldowns, Raijin / Shiden / Rasengan!
+			if ai_cd <= 0.0 and adx > 165.0 and _ai_alt_cd <= 0.0:
+				_ai_alt_cd = 2.8
+				var flank_z := signf(ai_target.global_position.y - global_position.y)
+				if absf(flank_z) < 0.1: flank_z = 1.0 if randf() < 0.5 else -1.0
+				move_vel = Vector2(facing * 720.0 * spd, flank_z * 190.0)
+				move_vel_ticks = 11
+				afterimage_ticks = 14
+				ai_cd = 0.55
+				return
+			if adx >= 150.0 and adx <= 320.0 and adz <= 64.0 and ai_cd <= 0.0:
+				var bk := "L" if randf() < 0.5 else ("shift_L" if randf() < 0.5 else "U")
+				var mv_b := str(data.bindings.get(bk, ""))
+				if not mv_b.is_empty() and data.moves.has(mv_b):
+					is_telegraphing = true
+					ai_telegraph_ticks = 18
+					ai_pending_move = mv_b
+					force_anim(data.idle_anim)
+					return
+			if adx <= 132.0 and adz <= 48.0 and ai_cd <= 0.0:
+				is_telegraphing = true
+				ai_telegraph_ticks = 16 if boss_phase >= 2 else 22
+				ai_pending_move = "melee"
+				var m1b := data.get_move("combo1")
+				force_anim(str(m1b["anims"][0].get("anim", data.idle_anim)) if not m1b.is_empty() and m1b.get("anims", []).size() > 0 else data.idle_anim)
+			else:
+				var tx_b := signf(diff.x) * (data.move_speed_x * 0.72 * spd) if adx > 85.0 else 0.0
+				var tz_b := signf(diff.y) * (data.move_speed_z * 0.85 * spd) if adz > 18.0 else 0.0
+				floor_vel = Vector2(tx_b, tz_b)
+				play_anim(data.walk_anim)
+
+		"yuno":
+			# AERIAL GALE ZONER: strafe glides along Z-axis, rains wind blades/arrows, tornado push-away up close!
+			if adx <= 125.0 and adz <= 62.0 and _ai_alt_cd <= 0.0 and ai_cd <= 0.1:
+				_ai_alt_cd = 4.2
+				var y_def := str(data.bindings.get("U", data.bindings.get("I", "")))
+				if not y_def.is_empty() and data.moves.has(y_def):
+					is_telegraphing = true
+					ai_telegraph_ticks = 20
+					ai_pending_move = y_def
+					force_anim(data.idle_anim)
+					return
+			if adx >= 165.0 and adz <= 80.0 and ai_cd <= 0.0:
+				var yk_opts: Array[String] = ["L", "shift_U", "shift_L"]
+				var yk: String = yk_opts[randi() % yk_opts.size()]
+				var mv_y := str(data.bindings.get(yk, data.bindings.get("L", "")))
+				if not mv_y.is_empty() and data.moves.has(mv_y):
+					is_telegraphing = true
+					ai_telegraph_ticks = 20
+					ai_pending_move = mv_y
+					force_anim(data.idle_anim)
+					return
+			if adx <= 125.0 and adz <= 48.0 and ai_cd <= 0.0:
+				is_telegraphing = true
+				ai_telegraph_ticks = 22 if boss_phase >= 2 else 28
+				ai_pending_move = "melee"
+				var m1y := data.get_move("combo1")
+				force_anim(str(m1y["anims"][0].get("anim", data.idle_anim)) if not m1y.is_empty() and m1y.get("anims", []).size() > 0 else data.idle_anim)
+			else:
+				var strafe := sin(Time.get_ticks_msec() * 0.003) * 0.65
+				var tx_y := (-signf(diff.x) if adx < 175.0 else signf(diff.x)) * (data.move_speed_x * 0.50 * spd) if (adx < 175.0 or adx > 290.0) else 0.0
+				var tz_y := (signf(diff.y) * 0.72 + strafe * 0.45) * data.move_speed_z * spd
+				floor_vel = Vector2(tx_y, tz_y)
+				play_anim(data.walk_anim if floor_vel.length_squared() > 10.0 else data.idle_anim)
+
+		"luffy":
+			# RELENTLESS BRUISER: heavy pressure, charges right into close range with Gatling/Stomp/Red Hawk!
+			if adx >= 170.0 and ai_cd <= 0.0:
+				if randf() < 0.55 and adz <= 65.0:
+					var lk := "C" if randf() < 0.45 else "L"
+					var mv_l := str(data.bindings.get(lk, data.bindings.get("L", "")))
+					if not mv_l.is_empty() and data.moves.has(mv_l):
+						is_telegraphing = true
+						ai_telegraph_ticks = 22
+						ai_pending_move = mv_l
+						force_anim(data.idle_anim)
+						return
+				move_vel = Vector2(facing * 680.0 * spd, 0.0)
+				move_vel_ticks = 12
+				afterimage_ticks = 12
+				ai_cd = 0.72
+				return
+			if adx <= 135.0 and adz <= 52.0 and ai_cd <= 0.0:
+				if _ai_alt_cd <= 0.0 and randf() < 0.48:
+					_ai_alt_cd = 3.6
+					var lk2 := "U" if randf() < 0.5 else "L"
+					var mv_l2 := str(data.bindings.get(lk2, ""))
+					if not mv_l2.is_empty() and data.moves.has(mv_l2):
+						is_telegraphing = true
+						ai_telegraph_ticks = 22
+						ai_pending_move = mv_l2
+						force_anim(data.idle_anim)
+						return
+				is_telegraphing = true
+				ai_telegraph_ticks = 20 if boss_phase >= 2 else 26
+				ai_pending_move = "melee"
+				var m1l := data.get_move("combo1")
+				force_anim(str(m1l["anims"][0].get("anim", data.idle_anim)) if not m1l.is_empty() and m1l.get("anims", []).size() > 0 else data.idle_anim)
+			else:
+				var tx_l := signf(diff.x) * (data.move_speed_x * 0.66 * spd) if adx > 90.0 else 0.0
+				var tz_l := signf(diff.y) * (data.move_speed_z * 0.74 * spd) if adz > 20.0 else 0.0
+				floor_vel = Vector2(tx_l, tz_l)
+				play_anim(data.walk_anim)
+
+		_:
+			if adx <= 130.0 and adz <= 48.0:
+				floor_vel = Vector2.ZERO
+				play_anim(data.idle_anim)
+				if ai_cd <= 0.0:
+					is_telegraphing = true
+					ai_telegraph_ticks = 22 if boss_phase >= 2 else 28
+					ai_pending_move = "melee"
+					var m1d := data.get_move("combo1")
+					force_anim(str(m1d["anims"][0].get("anim", data.idle_anim)) if not m1d.is_empty() and m1d.get("anims", []).size() > 0 else data.idle_anim)
+			else:
+				var tx := signf(diff.x) * (data.move_speed_x * 0.56 * spd) if adx > 95.0 else 0.0
+				var tz := signf(diff.y) * (data.move_speed_z * 0.68 * spd) if adz > 20.0 else 0.0
+				floor_vel = Vector2(tx, tz)
+				play_anim(data.walk_anim)
 
 
 func _step_enemy_ai(dt: float) -> void:

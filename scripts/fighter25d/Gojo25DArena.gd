@@ -156,6 +156,7 @@ var _mode_btn: Button = null
 var _form_btn: Button = null
 var _form_tabs_box: HBoxContainer = null
 var _movelist_btn: Button = null
+var _mute_btn: Button = null
 var _movelist_panel: PanelContainer = null
 var _movelist_box: VBoxContainer = null
 var _char_btns: Array[Button] = []
@@ -490,6 +491,13 @@ func _build_hud() -> void:
 	_movelist_btn.add_theme_font_size_override("font_size", 12)
 	_movelist_btn.pressed.connect(func() -> void: toggle_movelist())
 	sub_btns.add_child(_movelist_btn)
+
+	_mute_btn = Button.new()
+	_mute_btn.focus_mode = Control.FOCUS_NONE
+	_mute_btn.add_theme_font_size_override("font_size", 12)
+	_mute_btn.text = "[N] Nhạc: BẬT"
+	_mute_btn.pressed.connect(func() -> void: _toggle_bgm_mute())
+	sub_btns.add_child(_mute_btn)
 
 	_wave_lbl = Label.new()
 	_wave_lbl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -1084,6 +1092,8 @@ func _spawn_wave(num: int) -> void:
 		return
 
 	if duel_mode:
+		if has_node("/root/AudioManager"):
+			get_node("/root/AudioManager").set_music_state(AudioManager.MusicState.BOSS_P1)
 		_wave_lbl.text = "BOSS %d" % _wave
 		var boss_slot := (active_idx + _wave) % roster_data.size()
 		var btd: TimelineData = roster_data[boss_slot]
@@ -1140,6 +1150,8 @@ func _on_enemy_defeated(e: TimelineFighter25D) -> void:
 	if player != null and is_instance_valid(player):
 		player.gain_power(380.0)
 	if e.is_boss:
+		if has_node("/root/AudioManager"):
+			get_node("/root/AudioManager").play_announcer("ko")
 		_ko_ticks = 85
 		_slowmo_ticks = 56
 		trigger_impact_frame(5)
@@ -1211,8 +1223,10 @@ func on_soft_land(f: TimelineFighter25D, speed: float = 260.0) -> void:
 
 
 func on_boss_phase2(b: TimelineFighter25D) -> void:
-	if arena_mode != "free" and has_node("/root/AudioManager"):
-		get_node("/root/AudioManager").set_music_state(AudioManager.MusicState.BOSS_P2)
+	if has_node("/root/AudioManager"):
+		if arena_mode != "free":
+			get_node("/root/AudioManager").set_music_state(AudioManager.MusicState.BOSS_P2)
+		get_node("/root/AudioManager").play_announcer("phase2")
 	if _backdrop != null:
 		_backdrop.set_phase2_mood(true)
 	trigger_impact_frame(4)
@@ -1314,6 +1328,7 @@ func _input(event: InputEvent) -> void:
 		KEY_ESCAPE:
 			_return_to_hub()
 		KEY_TAB: toggle_movelist()
+		KEY_N: _toggle_bgm_mute()
 		KEY_M:
 			if arena_mode == "free": toggle_mode()
 		KEY_F: cycle_form()
@@ -2005,6 +2020,9 @@ func step_60hz(dt: float) -> void:
 				if _vs_overlay != null:
 					_vs_overlay.visible = false
 				_intro_active = false
+				if has_node("/root/AudioManager"):
+					get_node("/root/AudioManager").play_announcer("fight")
+				flash_hint("FIGHT!")
 		return
 
 	if arena_mode != "free":
@@ -2339,6 +2357,10 @@ func _refresh_run_buffs_label() -> void:
 		parts.append("Năng lượng +%.0f%%" % ((float(gm.energy_gain_multiplier) - 1.0) * 100.0))
 	if float(gm.attack_speed_multiplier) > 1.01:
 		parts.append("Tốc đánh +%.0f%%" % ((float(gm.attack_speed_multiplier) - 1.0) * 100.0))
+	if bool(gm.has_combo3_shockwave):
+		parts.append("Sóng Xung Kích")
+	if bool(gm.has_dash_lightning):
+		parts.append("Lôi Bộ")
 	_run_buffs_lbl.visible = not parts.is_empty()
 	_run_buffs_lbl.text = "Ngọc Hồn: " + " | ".join(parts)
 
@@ -2380,6 +2402,8 @@ func _show_result_panel(victory: bool) -> void:
 	_result_panel.visible = true
 	var hp_pct := int(round((player.hp / maxf(1.0, player.max_hp)) * 100.0)) if is_instance_valid(player) else 0
 	if victory:
+		if has_node("/root/AudioManager"):
+			get_node("/root/AudioManager").play_announcer("victory")
 		var rank := _compute_rank()
 		var base_ess := 120 if rank == "S" else (90 if rank == "A" else (70 if rank == "B" else 50))
 		var essence := int(round(float(base_ess) * (1.5 if run_diff == 2 else 1.0)))
@@ -2393,6 +2417,8 @@ func _show_result_panel(victory: bool) -> void:
 			boss_save_name, _run_time, _run_max_combo, _run_vanishes, hp_pct, (essence if run_diff != 0 else 0)
 		]
 	else:
+		if has_node("/root/AudioManager"):
+			get_node("/root/AudioManager").play_announcer("defeat")
 		_result_title_lbl.text = "THẤT BẠI"
 		_result_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.28, 0.3))
 		var stage_txt := ("Phòng Quái %d/2" % (run_stage + 1)) if (arena_mode == "dungeon" and run_stage < 2) else "Phòng Boss"
@@ -2441,3 +2467,86 @@ func _return_to_hub() -> void:
 		get_node("/root/GameManager").arena_mode = "free"
 	get_tree().paused = false
 	get_tree().call_deferred("change_scene_to_file", "res://scenes/MultiverseHub.tscn")
+
+
+func _toggle_bgm_mute() -> void:
+	if has_node("/root/AudioManager"):
+		var muted: bool = get_node("/root/AudioManager").toggle_bgm_mute()
+		if _mute_btn != null:
+			_mute_btn.text = "[N] Nhạc: TẮT" if muted else "[N] Nhạc: BẬT"
+
+
+func trigger_dash_lightning(origin: Vector2, f_sign: float) -> void:
+	# Soul Orb Mutation: "Lôi Bộ" — electric burst at dash takeoff damaging nearby mobs!
+	var burst := Node2D.new()
+	burst.global_position = origin
+	burst.z_index = 22
+	_actors.add_child(burst)
+	var ring := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in 16:
+		var a := TAU * float(i) / 16.0
+		pts.append(Vector2(cos(a) * 28.0, sin(a) * 12.0))
+	ring.polygon = pts
+	ring.color = Color(0.75, 0.45, 1.0, 0.82)
+	burst.add_child(ring)
+	for bi in 4:
+		var bolt := Line2D.new()
+		bolt.width = 4.5
+		bolt.default_color = Color(0.92, 0.78, 1.0, 0.95)
+		var ang := float(bi) * PI * 0.5 + 0.35
+		var end_p := Vector2(cos(ang) * 95.0, sin(ang) * 42.0 - 48.0)
+		bolt.add_point(Vector2(0, -10))
+		bolt.add_point(end_p * 0.45 + Vector2(randf_range(-16, 16), -26.0))
+		bolt.add_point(end_p)
+		burst.add_child(bolt)
+	var tw := burst.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(ring, "scale", Vector2(4.8, 3.8), 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(burst, "modulate:a", 0.0, 0.36)
+	tw.chain().tween_callback(burst.queue_free)
+	spawn_callout(origin + Vector2(0, -106), "LÔI BỘ!", Color(0.82, 0.55, 1.0))
+	trigger_shake(6.0, 6)
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and e.global_position.distance_to(origin) <= 145.0:
+			_register_hit(e, {"dmg": 55.0, "kb_x": 180.0, "launch_y": 140.0, "stun": 0.28, "hitstop": 0.04, "shake": 5.0}, f_sign, td)
+
+
+func trigger_combo_shockwave(attacker: TimelineFighter25D) -> void:
+	# Soul Orb Mutation: "Sóng xung kích" — forward cyan-gold energy wave on Combo 3+/Launcher!
+	if not is_instance_valid(attacker):
+		return
+	var f_sign: float = attacker.facing
+	var start_pos := attacker.global_position + Vector2(f_sign * 42.0, 0.0)
+	var wave := Node2D.new()
+	wave.global_position = start_pos
+	wave.z_index = 26
+	_actors.add_child(wave)
+	var arc := Line2D.new()
+	arc.width = 11.0
+	arc.default_color = Color(0.32, 0.94, 1.0, 0.95)
+	for i in 11:
+		var t := (float(i) / 10.0) * 2.0 - 1.0
+		arc.add_point(Vector2(-absf(t) * 26.0 * f_sign, -54.0 + t * 52.0))
+	wave.add_child(arc)
+	var core := Line2D.new()
+	core.width = 4.5
+	core.default_color = Color(1.0, 1.0, 1.0, 0.98)
+	core.points = arc.points
+	wave.add_child(core)
+	var hit_ids: Dictionary = {}
+	var tw := wave.create_tween()
+	tw.tween_method(func(p: float) -> void:
+		if not is_instance_valid(wave):
+			return
+		wave.global_position.x = start_pos.x + f_sign * p * 270.0
+		wave.modulate.a = clampf(1.0 - p * 0.65, 0.0, 1.0)
+		wave.scale = Vector2(1.0 + p * 0.45, 1.0 + p * 0.45)
+		for e in enemies:
+			if is_instance_valid(e) and not e.dead and not hit_ids.has(e.get_instance_id()):
+				if absf(e.global_position.x - wave.global_position.x) <= 58.0 and absf(e.global_position.y - start_pos.y) <= 68.0:
+					hit_ids[e.get_instance_id()] = true
+					_register_hit(e, {"dmg": 62.0, "kb_x": 240.0, "launch_y": 160.0, "stun": 0.30, "hitstop": 0.04, "shake": 6.0}, f_sign, td)
+	, 0.0, 1.0, 0.48)
+	tw.tween_callback(wave.queue_free)
+	spawn_callout(start_pos + Vector2(0, -112), "SÓNG XUNG KÍCH!", Color(0.35, 0.95, 1.0))
