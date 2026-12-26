@@ -1185,15 +1185,18 @@ func _spawn_wave(num: int) -> void:
 		if run_stage >= 1:
 			_go_ticks = 95
 		var m_spots := [Vector2(170.0 + z_off, 95), Vector2(290.0 + z_off, 20), Vector2(270.0 + z_off, 175)]
-		var m_tints := [Color(0.84, 0.68, 0.94, 1.0), Color(0.95, 0.62, 0.72, 1.0), Color(0.64, 0.80, 0.98, 1.0)]
+		var m_tints := [Color(0.95, 0.80, 0.62, 1.0), Color(0.58, 0.90, 1.0, 1.0), Color(0.76, 0.84, 0.98, 1.0)]
+		var m_archs: Array[String] = ["grunt", "ranger", "shield"] if run_stage == 0 else ["bomber", "ranger", "shield"]
 		for i in m_spots.size():
 			var e := TimelineFighter25D.new()
 			e.position = m_spots[i]
 			e.ai_target = player
 			e.facing = -1.0
+			e.mob_archetype = m_archs[i % m_archs.size()]
 			_actors.add_child(e)
 			var edata: TimelineData = roster_data[(active_idx + 1 + i + run_stage) % roster_data.size()]
-			e.setup(edata, self, true, m_tints[i], 420.0 + float(run_stage) * 140.0, false)
+			var m_hp := (520.0 if e.mob_archetype == "shield" else (340.0 if e.mob_archetype == "ranger" else (320.0 if e.mob_archetype == "bomber" else 420.0))) + float(run_stage) * 110.0
+			e.setup(edata, self, true, m_tints[i], m_hp, false)
 			e.defeated.connect(_on_enemy_defeated)
 			enemies.append(e)
 		return
@@ -1905,6 +1908,79 @@ func apply_vortex_pull(vx: float, vz: float, force: float, radius: float, pull_z
 			e.global_position.x += clampf(dx, -force * dt, force * dt)
 			e.global_position.y += clampf(dz, -force * 0.55 * dt, force * 0.55 * dt)
 			e.global_position = clamp_floor_pos(e.global_position)
+
+
+func spawn_enemy_bolt(attacker: TimelineFighter25D, dmg: float = 44.0) -> void:
+	if not is_instance_valid(attacker):
+		return
+	var f_sign: float = attacker.facing
+	var start_pos := attacker.global_position + Vector2(f_sign * 34.0, 0.0)
+	var bolt := Node2D.new()
+	bolt.global_position = start_pos
+	bolt.z_index = 24
+	_actors.add_child(bolt)
+	# Ground lane shadow under airborne projectile
+	var sh := Polygon2D.new()
+	var spts := PackedVector2Array()
+	for i in 12:
+		var a := TAU * float(i) / 12.0
+		spts.append(Vector2(cos(a) * 18.0, sin(a) * 6.0))
+	sh.polygon = spts
+	sh.color = Color(0.25, 0.90, 1.0, 0.35)
+	bolt.add_child(sh)
+	var orb := Polygon2D.new()
+	var opts := PackedVector2Array()
+	for i in 12:
+		var a := TAU * float(i) / 12.0
+		opts.append(Vector2(cos(a) * 14.0, -52.0 + sin(a) * 14.0))
+	orb.polygon = opts
+	orb.color = Color(0.32, 0.95, 1.0, 0.96)
+	bolt.add_child(orb)
+	var hit_done := [false]
+	var tw := bolt.create_tween()
+	tw.tween_method(func(p: float) -> void:
+		if not is_instance_valid(bolt) or bool(hit_done[0]):
+			return
+		bolt.global_position.x = start_pos.x + f_sign * p * 410.0
+		if is_instance_valid(player) and not player.dead:
+			if absf(player.global_position.x - bolt.global_position.x) <= 34.0 and absf(player.global_position.y - start_pos.y) <= 34.0 and player.height < 85.0:
+				hit_done[0] = true
+				_register_hit(player, {"dmg": dmg, "kb_x": 180.0, "launch_y": 0.0, "stun": 0.24, "hitstop": 0.04, "shake": 6.0}, f_sign, attacker.data)
+				bolt.queue_free()
+	, 0.0, 1.0, 0.95)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(bolt):
+			bolt.queue_free()
+	)
+
+
+func detonate_bomber(bomber: TimelineFighter25D, dmg: float = 85.0) -> void:
+	if not is_instance_valid(bomber):
+		return
+	var origin := bomber.global_position
+	var boom := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in 20:
+		var a := TAU * float(i) / 20.0
+		pts.append(Vector2(cos(a) * 40.0, -34.0 + sin(a) * 32.0))
+	boom.polygon = pts
+	boom.color = Color(1.0, 0.36, 0.14, 0.92)
+	boom.global_position = origin
+	boom.z_index = 28
+	_actors.add_child(boom)
+	var tw := boom.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(boom, "scale", Vector2(3.4, 2.2), 0.28)
+	tw.tween_property(boom, "modulate:a", 0.0, 0.30)
+	tw.chain().tween_callback(boom.queue_free)
+	trigger_shake(12.0, 10)
+	if _backdrop != null and _backdrop.has_method("add_ground_crater"):
+		_backdrop.add_ground_crater(origin, 58.0)
+	if is_instance_valid(player) and not player.dead:
+		var dx := absf(player.global_position.x - origin.x)
+		var dz := absf(player.global_position.y - origin.y)
+		if dx <= 135.0 and dz <= 58.0 and player.height < 95.0:
+			_register_hit(player, {"dmg": dmg, "kb_x": 300.0, "launch_y": 240.0, "stun": 0.42, "hitstop": 0.08, "shake": 12.0, "unblockable": true}, signf(player.global_position.x - origin.x) if dx > 2.0 else 1.0, bomber.data)
 
 
 func enemy_strike(attacker: TimelineFighter25D, dmg: float = 65.0) -> void:

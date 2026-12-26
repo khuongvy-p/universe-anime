@@ -16,6 +16,11 @@ var data: TimelineData = null
 var arena = null
 var is_enemy: bool = false
 var is_boss: bool = false
+var mob_archetype: String = "" # "" | "grunt" | "ranger" | "shield" | "bomber"
+var _bomb_armed: bool = false
+var _bomb_ticks: int = 0
+var _arch_lbl: Label = null
+var _arch_scale: float = 1.0
 var is_assist: bool = false
 var immortal: bool = false
 var ai_speed_mult: float = 1.0
@@ -122,8 +127,14 @@ func setup(td: TimelineData, p_arena, enemy_mode: bool = false, start_tint: Colo
 	base_tint = start_tint
 	max_hp = hp_override if hp_override > 0.0 else td.max_hp
 	hp = max_hp
-	max_armor = 360.0 if is_boss else 0.0
+	max_armor = 360.0 if is_boss else (160.0 if mob_archetype == "shield" else 0.0)
 	armor = max_armor
+	match mob_archetype:
+		"grunt": _arch_scale = 0.92
+		"ranger": _arch_scale = 0.94
+		"shield": _arch_scale = 1.08
+		"bomber": _arch_scale = 0.98
+		_: _arch_scale = 1.0
 	max_power = td.max_power
 	power = td.max_power * 0.5 if not is_enemy else 0.0
 
@@ -169,6 +180,28 @@ func setup(td: TimelineData, p_arena, enemy_mode: bool = false, start_tint: Colo
 		_enemy_hp_fill.color = Color(0.95, 0.22, 0.26, 1.0)
 		_enemy_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_enemy_hp_bg.add_child(_enemy_hp_fill)
+		if not mob_archetype.is_empty():
+			_arch_lbl = Label.new()
+			_arch_lbl.position = Vector2(-46, -156)
+			_arch_lbl.size = Vector2(92, 16)
+			_arch_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_arch_lbl.add_theme_font_size_override("font_size", 10)
+			_arch_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+			_arch_lbl.add_theme_constant_override("outline_size", 3)
+			match mob_archetype:
+				"grunt":
+					_arch_lbl.text = "CẬN CHIẾN"
+					_arch_lbl.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35))
+				"ranger":
+					_arch_lbl.text = "XẠ THỦ"
+					_arch_lbl.add_theme_color_override("font_color", Color(0.40, 0.92, 1.0))
+				"shield":
+					_arch_lbl.text = "KHIÊN NẶNG"
+					_arch_lbl.add_theme_color_override("font_color", Color(0.75, 0.86, 1.0))
+				"bomber":
+					_arch_lbl.text = "BỘC PHÁ"
+					_arch_lbl.add_theme_color_override("font_color", Color(1.0, 0.32, 0.32))
+			_pivot.add_child(_arch_lbl)
 
 	if is_boss:
 		_boss_aura = _make_boss_aura(Color(0.95, 0.18, 0.3, 0.0))
@@ -868,6 +901,71 @@ func _step_enemy_ai(dt: float) -> void:
 	var diff: Vector2 = ai_target.global_position - global_position
 	var adx := absf(diff.x)
 	var adz := absf(diff.y)
+
+	# Archetype: BOMBER (rushes in, arms 1.0s crimson ground circle, detonates AoE!)
+	if mob_archetype == "bomber":
+		if _bomb_armed:
+			floor_vel = Vector2.ZERO
+			_bomb_ticks -= 1
+			if _sprite != null:
+				_sprite.modulate = Color(2.6, 0.28, 0.22, 1.0) if (_bomb_ticks % 6 < 3) else Color(1.6, 0.75, 0.25, 1.0)
+			if _bomb_ticks <= 0:
+				_bomb_armed = false
+				if arena != null and arena.has_method("detonate_bomber"):
+					arena.detonate_bomber(self, 85.0)
+				dead = true
+				hp = 0.0
+				defeated.emit(self)
+				queue_free()
+			return
+		facing = 1.0 if diff.x >= 0.0 else -1.0
+		if adx <= 112.0 and adz <= 52.0:
+			_bomb_armed = true
+			_bomb_ticks = 60
+			floor_vel = Vector2.ZERO
+			if arena != null and arena.has_method("spawn_callout"):
+				arena.spawn_callout(global_position + Vector2(0, -110), "BỘC PHÁ!", Color(1.0, 0.28, 0.22))
+			return
+		floor_vel = Vector2(signf(diff.x) * data.move_speed_x * 0.56, signf(diff.y) * data.move_speed_z * 0.68)
+		play_anim(data.walk_anim)
+		return
+
+	# Archetype: RANGER (keeps distance, aligns Z-lane, telegraphs & fires bolt!)
+	if mob_archetype == "ranger":
+		if is_telegraphing:
+			floor_vel = Vector2.ZERO
+			ai_telegraph_ticks -= 1
+			if ai_telegraph_ticks <= 0:
+				is_telegraphing = false
+				ai_attacking_ticks = 14
+				if arena != null and arena.has_method("spawn_enemy_bolt"):
+					arena.spawn_enemy_bolt(self, 44.0)
+			return
+		if ai_attacking_ticks > 0:
+			ai_attacking_ticks -= 1
+			floor_vel = Vector2.ZERO
+			if ai_attacking_ticks == 0:
+				ai_cd = randf_range(2.1, 2.9)
+				force_anim(data.idle_anim)
+			return
+		ai_cd -= dt
+		facing = 1.0 if diff.x >= 0.0 else -1.0
+		if adx >= 185.0 and adx <= 390.0 and adz <= 34.0 and ai_cd <= 0.0:
+			floor_vel = Vector2.ZERO
+			is_telegraphing = true
+			ai_telegraph_ticks = 30
+			ai_pending_move = "ranged"
+			play_anim(data.idle_anim)
+			return
+		var rx_dir := -signf(diff.x) if adx < 175.0 else (signf(diff.x) if adx > 340.0 else 0.0)
+		var rz_dir := signf(diff.y) if adz > 18.0 else 0.0
+		floor_vel = Vector2(rx_dir * data.move_speed_x * 0.44, rz_dir * data.move_speed_z * 0.62)
+		play_anim(data.walk_anim if floor_vel.length_squared() > 10.0 else data.idle_anim)
+		return
+
+	# Archetype: SHIELD (frontal guard stance while advancing; flank or Armor Break!)
+	is_guarding = (mob_archetype == "shield" and guard_broken_ticks <= 0 and not is_telegraphing and ai_attacking_ticks <= 0 and adx <= 240.0 and adz <= 68.0)
+
 	if is_telegraphing:
 		floor_vel = Vector2.ZERO
 		ai_telegraph_ticks -= 1
@@ -1193,7 +1291,7 @@ func _clamp_to_arena() -> void:
 
 func _update_visual_pos() -> void:
 	var z_t := clampf(remap(global_position.y, -60.0, 230.0, 0.0, 1.0), 0.0, 1.0)
-	var depth_s := lerpf(0.88, 1.08, z_t)
+	var depth_s := lerpf(0.88, 1.08, z_t) * _arch_scale
 	if _pivot != null:
 		_pivot.position = Vector2(0.0, -height)
 		_pivot.scale = squash_scale * depth_s
