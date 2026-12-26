@@ -46,6 +46,7 @@ var move_duration: int = 0
 var move_cancel_after: int = 0
 var move_next: String = ""
 var _fired_events: Dictionary = {}
+var _shockwave_fired: bool = false
 var _anim_id: String = "0"
 var _anim_frames: Array = []
 var _anim_idx: int = 0
@@ -317,6 +318,7 @@ func start_move(mid: String) -> void:
 	move_cancel_after = int(mv.get("cancel_after", move_duration))
 	move_next = str(mv.get("next", ""))
 	_fired_events.clear()
+	_shockwave_fired = false
 	move_vel = Vector2.ZERO
 	move_vel_ticks = 0
 	floor_vel = Vector2.ZERO
@@ -333,10 +335,6 @@ func start_move(mid: String) -> void:
 		squash_scale = Vector2(1.16, 0.86)
 	elif mid == "launcher":
 		squash_scale = Vector2(0.88, 1.15)
-	if not is_enemy and not is_assist and mid in ["combo3", "combo4", "combo5", "launcher"]:
-		if arena != null and arena.arena_mode != "free" and has_node("/root/GameManager"):
-			if bool(get_node("/root/GameManager").has_combo3_shockwave) and arena.has_method("trigger_combo_shockwave"):
-				arena.trigger_combo_shockwave(self)
 
 	move_started.emit(mid, str(mv.get("label", mid)))
 	_process_move_tick()
@@ -570,6 +568,7 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 					if _atk_spd_acc >= 1.0:
 						_atk_spd_acc -= 1.0
 						_process_move_tick()
+						_step_anim()
 			if _charge_hold and current_move == "charge" and move_tick >= move_duration - 2:
 				move_tick = 2
 				_fired_events.clear()
@@ -994,6 +993,11 @@ func _exec_event(ev: Dictionary) -> void:
 			if arena != null and arena.has_method("spawn_vfx"):
 				arena.spawn_vfx(data, ev, self, facing)
 		"hit":
+			if not is_enemy and not is_assist and not _shockwave_fired and current_move in ["combo3", "combo4", "combo5", "launcher"]:
+				if arena != null and arena.arena_mode != "free" and has_node("/root/GameManager"):
+					if bool(get_node("/root/GameManager").has_combo3_shockwave) and arena.has_method("trigger_combo_shockwave"):
+						_shockwave_fired = true
+						arena.trigger_combo_shockwave(self)
 			if arena != null and arena.has_method("check_melee_hit"):
 				arena.check_melee_hit(self, ev)
 		"shake":
