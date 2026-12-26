@@ -8,6 +8,8 @@ extends Node2D
 const BG_ICE := preload("res://assets/backgrounds/domain_ice.png")
 const ORB_PICKER_SCENE := preload("res://scenes/SoulOrbPickerUI.tscn")
 const DIALOGUE_SCENE := preload("res://scenes/DialogueUI.tscn")
+const ARENA_PROPS_SCRIPT := preload("res://scripts/fighter25d/ArenaProps.gd")
+const ARENA_TELEGRAPH_SCRIPT := preload("res://scripts/fighter25d/ArenaZTelegraph.gd")
 const FLOOR_RECT := Rect2(-520, -60, 1040, 290)
 const FLOOR_RECT_DUNGEON := Rect2(-520, -60, 2120, 290)
 const CANONICAL_NAMES := ["Gojo Satoru", "Boruto Uzumaki", "Yuno Royal Knight", "Luffy Gear 5"]
@@ -73,8 +75,8 @@ var enemies: Array = []
 var vfxs: Array = []
 
 var _actors: Node2D = null
-var _props_layer: ArenaProps = null
-var _telegraph_layer: ArenaZTelegraph = null
+var _props_layer = null
+var _telegraph_layer = null
 var _screen_fx: Node2D = null
 var _zone_min_x: float = -520.0
 var _zone_max_x: float = 520.0
@@ -305,11 +307,11 @@ func _ready() -> void:
 	_actors.y_sort_enabled = true
 	add_child(_actors)
 
-	_props_layer = ArenaProps.new()
+	_props_layer = ARENA_PROPS_SCRIPT.new()
 	_props_layer.arena = self
 	add_child(_props_layer)
 
-	_telegraph_layer = ArenaZTelegraph.new()
+	_telegraph_layer = ARENA_TELEGRAPH_SCRIPT.new()
 	_telegraph_layer.arena = self
 	add_child(_telegraph_layer)
 
@@ -574,11 +576,11 @@ func _build_hud() -> void:
 	root.add_child(_timer_lbl)
 
 	_go_lbl = Label.new()
-	_go_lbl.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	_go_lbl.offset_left = -210.0
+	_go_lbl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_go_lbl.offset_left = -220.0
 	_go_lbl.offset_right = -36.0
-	_go_lbl.offset_top = -36.0
-	_go_lbl.offset_bottom = 26.0
+	_go_lbl.offset_top = 152.0
+	_go_lbl.offset_bottom = 212.0
 	_go_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_go_lbl.text = "GO  ➜"
 	_go_lbl.add_theme_font_size_override("font_size", 42)
@@ -810,9 +812,9 @@ func _build_hud() -> void:
 	_run_buffs_lbl = Label.new()
 	_run_buffs_lbl.position = Vector2(20, 144)
 	_run_buffs_lbl.add_theme_font_size_override("font_size", 13)
-	_run_buffs_lbl.add_theme_color_override("font_color", Color(0.55, 0.96, 0.72))
+	_run_buffs_lbl.add_theme_color_override("font_color", Color(0.68, 1.0, 0.80))
 	_run_buffs_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
-	_run_buffs_lbl.add_theme_constant_override("outline_size", 4)
+	_run_buffs_lbl.add_theme_constant_override("outline_size", 5)
 	_run_buffs_lbl.visible = false
 	root.add_child(_run_buffs_lbl)
 
@@ -1165,6 +1167,11 @@ func _spawn_wave(num: int) -> void:
 		_backdrop.set_phase2_mood(false)
 
 	if arena_mode == "dungeon" and run_stage < 2:
+		if run_stage >= 1:
+			for v in vfxs:
+				if is_instance_valid(v):
+					v.queue_free()
+			vfxs.clear()
 		duel_mode = false
 		_wave_lbl.text = "PHÒNG QUÁI %d/2" % (run_stage + 1)
 		if _boss_hud != null:
@@ -1186,7 +1193,9 @@ func _spawn_wave(num: int) -> void:
 			_go_ticks = 95
 		var m_spots := [Vector2(170.0 + z_off, 95), Vector2(290.0 + z_off, 20), Vector2(270.0 + z_off, 175)]
 		var m_tints := [Color(0.95, 0.80, 0.62, 1.0), Color(0.58, 0.90, 1.0, 1.0), Color(0.76, 0.84, 0.98, 1.0)]
-		var m_archs: Array[String] = ["grunt", "ranger", "shield"] if run_stage == 0 else ["bomber", "ranger", "shield"]
+		var m_archs: Array[String] = ["grunt", "ranger", "shield"]
+		if run_stage != 0:
+			m_archs = ["bomber", "ranger", "shield"]
 		for i in m_spots.size():
 			var e := TimelineFighter25D.new()
 			e.position = m_spots[i]
@@ -1836,8 +1845,8 @@ func get_soft_z_target(attacker: TimelineFighter25D, max_x: float, max_z: float)
 	for e in enemies:
 		if not is_instance_valid(e) or e.dead:
 			continue
-		var dx := (e.global_position.x - attacker.global_position.x) * attacker.facing
-		var dz := e.global_position.y - attacker.global_position.y
+		var dx: float = (e.global_position.x - attacker.global_position.x) * attacker.facing
+		var dz: float = e.global_position.y - attacker.global_position.y
 		if dx >= -20.0 and dx <= max_x and absf(dz) <= max_z:
 			var d := absf(dx) + absf(dz)
 			if d < best_d:

@@ -278,18 +278,30 @@ func _draw() -> void:
 func _draw_foreground() -> void:
 	if _fg_layer == null or universe_theme.is_empty():
 		return
-	# Foreground parallax framing silhouettes moving faster (1.28x camera!) for genuine 2.5D depth
-	var fpx := -_cam_x() * 0.28
-	var sil := Color(0.015, 0.015, 0.028, 0.72)
-	var rim := Color(accent_color.r, accent_color.g, accent_color.b, 0.20)
+	# Outer framing pillars anchored OUTSIDE floor_rect so they never block playable lanes or crates
+	var fpx_edge := -_cam_x() * 0.12
+	var sil := Color(0.015, 0.015, 0.028, 0.68)
+	var rim := Color(accent_color.r, accent_color.g, accent_color.b, 0.22)
 	var base_y := floor_rect.end.y + 120.0
-	for gx in [-610.0, 560.0]:
-		var px := float(gx) + fpx
+	var left_px := floor_rect.position.x - 108.0 + fpx_edge
+	var right_px := floor_rect.end.x + 50.0 + fpx_edge
+	for px_info in [[left_px, 58.0], [right_px, 0.0]]:
+		var px: float = float(px_info[0])
+		var edge_off: float = float(px_info[1])
 		_fg_layer.draw_rect(Rect2(px, base_y - 250.0, 58.0, 260.0), sil)
 		_fg_layer.draw_rect(Rect2(px - 8.0, base_y - 262.0, 74.0, 18.0), sil)
-		_fg_layer.draw_line(Vector2(px + (58.0 if gx < 0.0 else 0.0), base_y - 245.0), Vector2(px + (58.0 if gx < 0.0 else 0.0), base_y), rim, 2.0)
-	# Subtle foreground bottom vignette edge anchoring camera depth
-	_fg_layer.draw_rect(Rect2(floor_rect.position.x - 400.0, floor_rect.end.y + 52.0, floor_rect.size.x + 800.0, 180.0), Color(0.01, 0.01, 0.02, 0.62))
+		_fg_layer.draw_line(Vector2(px + edge_off, base_y - 245.0), Vector2(px + edge_off, base_y), rim, 2.0)
+	# Faster 1.28x parallax cliff-edge bollards strictly BELOW the front slab (zero lane obstruction!)
+	var fpx := -_cam_x() * 0.28
+	var post_y := floor_rect.end.y + 40.0
+	var post_x := floor_rect.position.x - 220.0
+	while post_x <= floor_rect.end.x + 260.0:
+		var bx := post_x + fpx
+		_fg_layer.draw_rect(Rect2(bx, post_y, 26.0, 185.0), Color(0.012, 0.012, 0.022, 0.80))
+		_fg_layer.draw_line(Vector2(bx, post_y), Vector2(bx + 26.0, post_y), Color(accent_color.r, accent_color.g, accent_color.b, 0.16), 2.0)
+		post_x += 340.0
+	# Foreground bottom abyss fade anchoring camera depth even on tall viewports
+	_fg_layer.draw_rect(Rect2(floor_rect.position.x - 600.0, floor_rect.end.y + 54.0, floor_rect.size.x + 1200.0, 480.0), Color(0.01, 0.01, 0.02, 0.72))
 
 
 func _draw_floor_emblem(r: Rect2, eff_acc: Color) -> void:
