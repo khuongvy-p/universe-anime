@@ -90,7 +90,6 @@ var ai_target = null
 var _enemy_hp_bg: ColorRect = null
 var _enemy_hp_fill: ColorRect = null
 var _enemy_arm_fill: ColorRect = null
-var _guard_ring: ColorRect = null
 var _boss_aura: Node2D = null
 var _phase2_triggered: bool = false
 var dead: bool = false
@@ -139,16 +138,6 @@ func setup(td: TimelineData, p_arena, enemy_mode: bool = false, start_tint: Colo
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.modulate = base_tint
 	_pivot.add_child(_sprite)
-
-	# Translucent guard shield indicator
-	_guard_ring = ColorRect.new()
-	_guard_ring.position = Vector2(18, -108)
-	_guard_ring.size = Vector2(10, 86)
-	_guard_ring.color = Color(0.35, 0.85, 1.0, 0.72)
-	_guard_ring.visible = false
-	_guard_ring.z_index = 18
-	_guard_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pivot.add_child(_guard_ring)
 
 	for _k in 6:
 		var ap := AudioStreamPlayer.new()
@@ -401,11 +390,6 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 		afterimage_ticks -= 1
 		if (afterimage_ticks % 2) == 0:
 			_spawn_afterimage()
-
-	# Guard shield visual
-	if _guard_ring != null:
-		_guard_ring.visible = is_guarding or blockstun_ticks > 0
-		_guard_ring.position.x = 18.0 * facing - (5.0 if facing < 0 else 0.0)
 
 	# Vertical 2.5D altitude + Juggle Gravity + GROUND BOUNCE!
 	if height > 0.0 or height_vel > 0.0:
