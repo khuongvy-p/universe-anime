@@ -60,6 +60,7 @@ var hurt_ticks: int = 0
 var blockstun_ticks: int = 0
 var down_ticks: int = 0
 var invuln_ticks: int = 0
+var vanish_cd: int = 0
 var hitstop_ticks: int = 0
 var hitstop_dir: float = 1.0
 var afterimage_ticks: int = 0
@@ -275,9 +276,8 @@ func _try_consume_buffer() -> void:
 	if _buffered_move.is_empty() or dead or hurt_ticks > 0 or down_ticks > 0 or blockstun_ticks > 0 or guard_broken_ticks > 0:
 		return
 	var can_start := current_move.is_empty() or (current_move == "charge") or (move_tick >= move_cancel_after)
-	if _buffered_move == "dash":
-		var cur_cost := float(data.get_move(current_move).get("power_cost", 0.0)) if not current_move.is_empty() else 0.0
-		can_start = cur_cost < 2000.0
+	if _buffered_move == "dash" and current_move == "dash":
+		return
 	if not can_start:
 		return
 	var mv := data.get_move(_buffered_move)
@@ -348,6 +348,7 @@ func _reset_combo_state() -> void:
 func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	if dead:
 		return
+	vanish_cd = maxi(0, vanish_cd - 1)
 
 	if is_assist:
 		_assist_life -= 1
@@ -699,7 +700,7 @@ func _step_boss_ai(dt: float) -> void:
 				if arena != null and arena.has_method("spawn_callout"):
 					arena.spawn_callout(global_position + Vector2(0, -108), "LIMITLESS BLINK", Color(0.45, 0.88, 1.0))
 				return
-			if adx >= 175.0 and adz <= 72.0 and ai_cd <= 0.0:
+			if adx >= 155.0 and adz <= 72.0 and ai_cd <= 0.0:
 				var pick_k := "U" if (randf() < 0.45 and data.moves.has(str(data.bindings.get("U", "")))) else "L"
 				var mv_g := str(data.bindings.get(pick_k, ""))
 				if not mv_g.is_empty() and data.moves.has(mv_g):

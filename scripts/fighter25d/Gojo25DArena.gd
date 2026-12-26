@@ -125,6 +125,7 @@ var _vs_ticks: int = 0
 var _pending_result_ticks: int = 0
 var _pending_result_win: bool = false
 var _assist_cd: float = 0.0
+var _dash_bolt_cd: int = 0
 var _assists: Array = []
 var _orb_picker: SoulOrbPickerUI = null
 var _dialogue_ui: DialogueUI = null
@@ -1663,12 +1664,12 @@ func enemy_strike(attacker: TimelineFighter25D, dmg: float = 65.0) -> void:
 
 
 func try_z_vanish(fighter: TimelineFighter25D) -> bool:
-	if fighter.is_enemy:
+	if fighter.is_enemy or fighter.vanish_cd > 0 or fighter.hurt_ticks > 0 or fighter.down_ticks > 0 or fighter.blockstun_ticks > 0:
 		return false
 	for e in enemies:
 		if not is_instance_valid(e) or e.dead:
 			continue
-		if e.is_telegraphing or e.ai_attacking_ticks > 0 or not e.current_move.is_empty():
+		if (e.is_telegraphing and e.ai_telegraph_ticks <= 10) or not e.current_move.is_empty():
 			var dist_x := absf(e.global_position.x - fighter.global_position.x)
 			var dist_z := absf(e.global_position.y - fighter.global_position.y)
 			if dist_x <= 240.0 and dist_z <= 95.0:
@@ -1684,6 +1685,7 @@ func try_z_vanish(fighter: TimelineFighter25D) -> bool:
 				if not fighter.data.vanish_snd.is_empty():
 					fighter.play_snd(fighter.data.vanish_snd, 0.95)
 				flash_hint("Z-VANISH! +250 NĂNG LƯỢNG")
+				fighter.vanish_cd = 90
 				return true
 	return false
 
@@ -2041,6 +2043,8 @@ func step_60hz(dt: float) -> void:
 
 	if _assist_cd > 0.0:
 		_assist_cd = maxf(0.0, _assist_cd - dt)
+	if _dash_bolt_cd > 0:
+		_dash_bolt_cd -= 1
 	if _assist_lbl != null:
 		if _assist_cd <= 0.0:
 			_assist_lbl.text = "[V] Hỗ trợ: SẴN SÀNG"
@@ -2477,7 +2481,10 @@ func _toggle_bgm_mute() -> void:
 
 
 func trigger_dash_lightning(origin: Vector2, f_sign: float) -> void:
-	# Soul Orb Mutation: "Lôi Bộ" — electric burst at dash takeoff damaging nearby mobs!
+	# Soul Orb Mutation: "Lôi Bộ" — electric burst at dash takeoff (3s cooldown to prevent spam).
+	if _dash_bolt_cd > 0:
+		return
+	_dash_bolt_cd = 180
 	var burst := Node2D.new()
 	burst.global_position = origin
 	burst.z_index = 22
