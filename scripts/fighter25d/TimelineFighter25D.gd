@@ -335,6 +335,13 @@ func start_move(mid: String) -> void:
 		squash_scale = Vector2(1.16, 0.86)
 	elif mid == "launcher":
 		squash_scale = Vector2(0.88, 1.15)
+	# Soft Z-Magnetism on melee attacks so near-aligned 2.5D swings feel crisp!
+	if not is_enemy and not is_assist and mid in ["combo1", "combo2", "combo3", "combo4", "combo5", "launcher"]:
+		if arena != null and arena.has_method("get_soft_z_target"):
+			var dz_nudge: float = arena.get_soft_z_target(self, 175.0, 42.0)
+			if absf(dz_nudge) > 1.0:
+				global_position.y += clampf(dz_nudge, -10.0, 10.0)
+				_clamp_to_arena()
 
 	move_started.emit(mid, str(mv.get("label", mid)))
 	_process_move_tick()

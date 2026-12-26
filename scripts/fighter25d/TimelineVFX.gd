@@ -352,6 +352,7 @@ func step_tick(dt: float) -> void:
 		_sprite.modulate.a = tint.a * _alpha_mul * fade
 		if _has_palfx and _mat_palfx != null:
 			_mat_palfx.set_shader_parameter("alpha_mul", tint.a * _alpha_mul * fade)
+	queue_redraw()
 
 	if not frames.is_empty():
 		var fr: Dictionary = frames[anim_idx]
@@ -418,3 +419,19 @@ func _draw_frame() -> void:
 	else:
 		_sprite.material = null
 		_sprite.modulate = Color(tint.r, tint.g, tint.b, tint.a * _alpha_mul)
+
+
+func _draw() -> void:
+	# Ground-plane shadow/lane indicator for airborne projectiles & damaging VFX!
+	if bind_mode == "screen":
+		return
+	var dy := floor_z - global_position.y
+	if not hit_cfg.is_empty() or dy > 22.0:
+		var rx := 34.0 if hit_cfg.is_empty() else clampf(float(hit_cfg.get("wx", 100.0)) * 0.34, 24.0, 90.0)
+		var ry := rx * 0.30
+		var col := Color(0.0, 0.0, 0.0, 0.36) if hit_cfg.is_empty() else Color(1.0, 0.34, 0.24, 0.22)
+		var pts := PackedVector2Array()
+		for i in 16:
+			var a := TAU * float(i) / 16.0
+			pts.append(Vector2(cos(a) * rx, dy + sin(a) * ry))
+		draw_colored_polygon(pts, col)

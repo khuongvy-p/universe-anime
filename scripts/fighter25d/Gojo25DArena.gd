@@ -72,6 +72,7 @@ var enemies: Array = []
 var vfxs: Array = []
 
 var _actors: Node2D = null
+var _telegraph_layer: ArenaZTelegraph = null
 var _screen_fx: Node2D = null
 var _backdrop: ArenaBackdrop25D = null
 var _cam: Camera2D = null
@@ -297,6 +298,10 @@ func _ready() -> void:
 	_actors = Node2D.new()
 	_actors.y_sort_enabled = true
 	add_child(_actors)
+
+	_telegraph_layer = ArenaZTelegraph.new()
+	_telegraph_layer.arena = self
+	add_child(_telegraph_layer)
 
 	_screen_fx = Node2D.new()
 	_screen_fx.z_index = 40
@@ -1743,6 +1748,22 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 	var d_col := Color(1.0, 0.78, 0.22) if bool(res.get("armor_hit", false)) else (Color(0.95, 0.45, 1.0) if tier >= 2 else Color(1.0, 0.92, 0.38))
 	spawn_damage_number(target.global_position + Vector2(0, -target.height), dealt_final, d_col)
 	return true
+
+
+func get_soft_z_target(attacker: TimelineFighter25D, max_x: float, max_z: float) -> float:
+	var best_dz := 0.0
+	var best_d := 1e9
+	for e in enemies:
+		if not is_instance_valid(e) or e.dead:
+			continue
+		var dx := (e.global_position.x - attacker.global_position.x) * attacker.facing
+		var dz := e.global_position.y - attacker.global_position.y
+		if dx >= -20.0 and dx <= max_x and absf(dz) <= max_z:
+			var d := absf(dx) + absf(dz)
+			if d < best_d:
+				best_d = d
+				best_dz = dz
+	return best_dz
 
 
 func find_grab_target(attacker: TimelineFighter25D, wx: float, lz: float) -> TimelineFighter25D:
