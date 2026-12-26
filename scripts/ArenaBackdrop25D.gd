@@ -22,6 +22,7 @@ var _sky_tint: Color = Color.WHITE
 var _floor_fill: Color = Color(0.05, 0.07, 0.13, 0.72)
 var _phase2_blend: float = 0.0
 var _phase2_target: float = 0.0
+var _scars: Array[Dictionary] = []
 var _time: float = 0.0
 var _tex_ice: Texture2D = null
 var _tex_gold: Texture2D = null
@@ -94,6 +95,31 @@ func set_theme_texture(tex: Texture2D, accent: Color) -> void:
 
 func set_phase2_mood(active: bool) -> void:
 	_phase2_target = 1.0 if active else 0.0
+
+
+func add_wall_crack(side: float, y_pos: float) -> void:
+	if _scars.size() >= 18:
+		_scars.pop_front()
+	var sgn := -1.0 if side < 0.0 else 1.0
+	var wx := floor_rect.position.x if sgn < 0.0 else floor_rect.end.x
+	var wy := clampf(y_pos - 40.0, floor_rect.position.y - 10.0, floor_rect.end.y - 20.0)
+	_scars.append({"type": "wall", "x": wx, "y": wy, "dir": -sgn, "seed": _scars.size() * 17 + int(absf(y_pos))})
+
+
+func add_ground_crater(world_pos: Vector2, radius: float = 52.0) -> void:
+	if _scars.size() >= 18:
+		_scars.pop_front()
+	_scars.append({
+		"type": "crater",
+		"x": clampf(world_pos.x, floor_rect.position.x + 28.0, floor_rect.end.x - 28.0),
+		"y": clampf(world_pos.y, floor_rect.position.y + 18.0, floor_rect.end.y - 16.0),
+		"r": clampf(radius, 34.0, 92.0),
+		"seed": _scars.size() * 31 + int(absf(world_pos.x)),
+	})
+
+
+func clear_scars() -> void:
+	_scars.clear()
 
 
 func set_universe_theme(slug: String) -> void:
@@ -208,6 +234,9 @@ func _draw() -> void:
 	# Theme center floor emblem (foreshortened oval rune)
 	_draw_floor_emblem(r, eff_acc)
 
+	# Persistent battle scars ("Sàn đấu biết đau" — wall fractures & ground craters!)
+	_draw_scars(eff_acc)
+
 	# Glowing horizon rim & arena border pulse
 	var pulse := 0.68 + 0.30 * sin(_time * 2.2)
 	var rim := Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.88 * pulse)
@@ -229,6 +258,45 @@ func _draw_floor_emblem(r: Rect2, eff_acc: Color) -> void:
 	inner_pts.append(inner_pts[0])
 	draw_polyline(pts, Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.28), 2.2)
 	draw_polyline(inner_pts, Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.16), 1.4)
+
+
+func _draw_scars(eff_acc: Color) -> void:
+	for sc in _scars:
+		var st := str(sc.get("type", ""))
+		var sx := float(sc.get("x", 0.0))
+		var sy := float(sc.get("y", 0.0))
+		var seed_v := int(sc.get("seed", 1))
+		if st == "crater":
+			var rad := float(sc.get("r", 52.0))
+			var ry := rad * 0.34
+			var pit := PackedVector2Array()
+			for i in 18:
+				var a := TAU * float(i) / 18.0
+				var jit := 0.88 + 0.18 * sin(a * 5.0 + float(seed_v))
+				pit.append(Vector2(sx + cos(a) * rad * jit, sy + sin(a) * ry * jit))
+			draw_colored_polygon(pit, Color(0.01, 0.01, 0.03, 0.68))
+			pit.append(pit[0])
+			draw_polyline(pit, Color(0.0, 0.0, 0.0, 0.82), 3.0)
+			# Radiating tectonic fracture rays
+			for ri in 7:
+				var ang := TAU * float(ri) / 7.0 + float(seed_v % 5) * 0.25
+				var p0 := Vector2(sx + cos(ang) * rad * 0.55, sy + sin(ang) * ry * 0.55)
+				var p1 := Vector2(sx + cos(ang + 0.12) * rad * 1.15, sy + sin(ang + 0.12) * ry * 1.25)
+				var p2 := Vector2(sx + cos(ang - 0.06) * rad * 1.65, sy + sin(ang - 0.06) * ry * 1.75)
+				draw_polyline(PackedVector2Array([p0, p1, p2]), Color(0.02, 0.02, 0.04, 0.88), 2.6)
+				draw_polyline(PackedVector2Array([p0, p1]), Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.26), 1.3)
+		elif st == "wall":
+			var d := float(sc.get("dir", 1.0))
+			var origin := Vector2(sx, sy)
+			draw_circle(origin, 10.0, Color(0.01, 0.01, 0.03, 0.72))
+			for bi in 6:
+				var spread := lerpf(-1.05, 1.05, float(bi) / 5.0)
+				var len1 := 36.0 + float((seed_v + bi * 13) % 34)
+				var len2 := len1 + 28.0 + float((seed_v + bi * 7) % 28)
+				var p1 := origin + Vector2(d * cos(spread) * len1, sin(spread) * len1 * 0.85)
+				var p2 := p1 + Vector2(d * cos(spread + 0.22) * (len2 - len1), sin(spread + 0.22) * (len2 - len1) * 0.75)
+				draw_polyline(PackedVector2Array([origin, p1, p2]), Color(0.02, 0.02, 0.04, 0.90), 3.2)
+				draw_polyline(PackedVector2Array([origin, p1]), Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.42), 1.4)
 
 
 func _draw_gojo_void(r: Rect2, cx: float, eff_acc: Color) -> void:

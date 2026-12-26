@@ -1285,6 +1285,8 @@ func on_wall_bounce(f: TimelineFighter25D, wall_dir: float) -> void:
 	trigger_impact_frame(3)
 	trigger_shake_dir(14.0, 12, Vector2(wall_dir, 0.0))
 	spawn_callout(f.global_position + Vector2(0, -f.height), "WALL BOUNCE!", Color(1.0, 0.62, 0.2))
+	if _backdrop != null and _backdrop.has_method("add_wall_crack"):
+		_backdrop.add_wall_crack(wall_dir, f.global_position.y)
 	if f.is_enemy:
 		add_style_points(120.0)
 	_play_td_snd(f.data, f.data.vanish_snd if not f.data.vanish_snd.is_empty() else "", 0.85, 0.68)
@@ -1297,6 +1299,8 @@ func on_wall_bounce(f: TimelineFighter25D, wall_dir: float) -> void:
 func on_ground_bounce(f: TimelineFighter25D) -> void:
 	trigger_shake_dir(11.0, 9, Vector2(0.0, 1.0))
 	spawn_callout(f.global_position, "GROUND BOUNCE!", Color(1.0, 0.85, 0.35))
+	if _backdrop != null and _backdrop.has_method("add_ground_crater"):
+		_backdrop.add_ground_crater(f.global_position, 52.0)
 	if f.is_enemy:
 		add_style_points(85.0)
 	_play_td_snd(f.data, f.data.vanish_snd if not f.data.vanish_snd.is_empty() else "", 0.8, 0.62)
@@ -1494,6 +1498,8 @@ func _clear_fx() -> void:
 	for a in _assists:
 		if is_instance_valid(a): a.queue_free()
 	_assists.clear()
+	if _backdrop != null and _backdrop.has_method("clear_scars"):
+		_backdrop.clear_scars()
 	_finisher_prompt_ticks = 0
 	_finisher_execute_ticks = 0
 	_finisher_target = null
