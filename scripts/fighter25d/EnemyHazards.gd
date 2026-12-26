@@ -113,7 +113,7 @@ func _fire_hazard(h: Dictionary, player) -> void:
 		var push_d: float = signf(ppos.x - hpos.x)
 		if push_d == 0.0:
 			push_d = float(h.get("dir", 1.0))
-		player.take_hit(dmg, push_d * 240.0, 180.0 if kind == "pillar" else 0.0, 0.06, 0.34, false)
+		player.take_hit(dmg, push_d, 240.0, 180.0 if kind == "pillar" else 0.0, 0.34, 0.06)
 		arena.spawn_callout(ppos + Vector2(0, -110), "-%d" % int(round(dmg)), col.lightened(0.28))
 
 

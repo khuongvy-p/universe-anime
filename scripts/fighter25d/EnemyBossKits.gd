@@ -62,7 +62,7 @@ static func step_kit(f, _dt: float) -> void:
 			"asura_slam":
 				f.floor_vel = Vector2.ZERO
 				if tk == 36:
-					f.h_vel = 290.0
+					f.height_vel = 290.0
 				if tk == 22 and hz != null:
 					var slam_c: Color = Color(1.0, 0.22, 0.28) if bool(f._kit_phase2) else Color(0.86, 0.32, 1.0)
 					hz.add_circle_blast(fpos + Vector2(float(f.facing) * 95.0, 0), 96.0, 34, 58.0 if bool(f._kit_phase2) else 46.0, "quake", slam_c)
@@ -73,7 +73,7 @@ static func step_kit(f, _dt: float) -> void:
 					f._kit_cd = 52 if bool(f._kit_phase2) else 72
 			"asura_kick":
 				if tk == 38:
-					f.h_vel = 310.0
+					f.height_vel = 310.0
 				if tk <= 32 and tk >= 14:
 					f.floor_vel = Vector2(float(f.facing) * 430.0 * spd, clampf(diff.y * 2.0, -90.0, 90.0))
 					if tk == 22:
