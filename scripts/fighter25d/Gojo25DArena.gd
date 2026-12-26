@@ -124,6 +124,11 @@ var _result_active: bool = false
 var _vs_ticks: int = 0
 var _pending_result_ticks: int = 0
 var _pending_result_win: bool = false
+var _finisher_prompt_ticks: int = 0
+var _finisher_target: TimelineFighter25D = null
+var _finisher_execute_ticks: int = 0
+var _finisher_panel: PanelContainer = null
+var _finisher_bar: ColorRect = null
 var _assist_cd: float = 0.0
 var _dash_bolt_cd: int = 0
 var _assists: Array = []
@@ -795,6 +800,44 @@ func _build_hud() -> void:
 	_assist_lbl.text = "[V] Hỗ trợ: SẴN SÀNG"
 	root.add_child(_assist_lbl)
 
+	# Armor Break Finisher prompt ([O] within 1.5s!)
+	_finisher_panel = PanelContainer.new()
+	_finisher_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_finisher_panel.offset_left = -165.0
+	_finisher_panel.offset_right = 165.0
+	_finisher_panel.offset_top = -178.0
+	_finisher_panel.offset_bottom = -118.0
+	_finisher_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_finisher_panel.visible = false
+	var fp_st := StyleBoxFlat.new()
+	fp_st.bg_color = Color(0.10, 0.03, 0.06, 0.94)
+	fp_st.border_color = Color(1.0, 0.80, 0.22, 0.98)
+	fp_st.set_border_width_all(3)
+	fp_st.set_corner_radius_all(8)
+	fp_st.set_content_margin_all(8)
+	_finisher_panel.add_theme_stylebox_override("panel", fp_st)
+	root.add_child(_finisher_panel)
+	var fp_v := VBoxContainer.new()
+	fp_v.alignment = BoxContainer.ALIGNMENT_CENTER
+	fp_v.add_theme_constant_override("separation", 5)
+	_finisher_panel.add_child(fp_v)
+	var fp_lbl := Label.new()
+	fp_lbl.text = "★ BẤM [O] KẾT LIỄU! ★"
+	fp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fp_lbl.add_theme_font_size_override("font_size", 20)
+	fp_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.25))
+	fp_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	fp_lbl.add_theme_constant_override("outline_size", 6)
+	fp_v.add_child(fp_lbl)
+	var fp_bg := ColorRect.new()
+	fp_bg.custom_minimum_size = Vector2(290, 7)
+	fp_bg.color = Color(0.06, 0.04, 0.06, 0.92)
+	fp_v.add_child(fp_bg)
+	_finisher_bar = ColorRect.new()
+	_finisher_bar.size = Vector2(290, 7)
+	_finisher_bar.color = Color(1.0, 0.82, 0.18, 1.0)
+	fp_bg.add_child(_finisher_bar)
+
 	# Dramatic diagonal VS Banner shown right after Boss DialogueUI closes
 	_vs_overlay = Control.new()
 	_vs_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1433,6 +1476,9 @@ func _input(event: InputEvent) -> void:
 		KEY_J: player.queue_move("combo_auto")
 		KEY_K: player.queue_move("launcher")
 		_:
+			if k == KEY_O and not shift and _finisher_prompt_ticks > 0 and is_instance_valid(_finisher_target) and not _finisher_target.dead:
+				trigger_break_finisher()
+				return
 			for sk in SKILL_KEYS:
 				if k == sk[1] and shift == bool(sk[2]):
 					var bk := str(sk[0])
@@ -1448,6 +1494,11 @@ func _clear_fx() -> void:
 	for a in _assists:
 		if is_instance_valid(a): a.queue_free()
 	_assists.clear()
+	_finisher_prompt_ticks = 0
+	_finisher_execute_ticks = 0
+	_finisher_target = null
+	if _finisher_panel != null:
+		_finisher_panel.visible = false
 	if _style_pts > 0.0:
 		_style_pts = 0.0
 		_style_recent.clear()
@@ -1597,6 +1648,11 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 
 	if bool(res.get("armor_broken", false)):
 		spawn_callout(target.global_position + Vector2(0, -target.height), "ARMOR BREAK!", Color(1.0, 0.78, 0.16))
+		if target.is_boss and not target.dead:
+			_finisher_prompt_ticks = 90
+			_finisher_target = target
+			if _finisher_panel != null:
+				_finisher_panel.visible = true
 		trigger_silence_beat(10)
 		trigger_bg_dim(Color(0.0, 0.0, 0.02, 0.72), 24)
 		trigger_impact_frame(5)
@@ -1970,7 +2026,7 @@ func _draw_sky_cutscene(vs: Vector2) -> void:
 		var btex := _sky_owner_td.get_texture(str(bf.get("k", "")))
 		if btex != null:
 			_cutin_node.draw_texture_rect(btex, Rect2(Vector2.ZERO, vs), false, Color(_sky_tint.r, _sky_tint.g, _sky_tint.b, alpha))
-	# 2. Hero soaring high in the sky pumping colossal fist!
+	# 2. Hero soaring high in the sky pumping colossal fist! (Falls back to crisp 9000,* portrait!)
 	if not _sky_hero_frames.is_empty():
 		var hf: Dictionary = _sky_hero_frames[clampi(_sky_hero_idx, 0, _sky_hero_frames.size() - 1)]
 		var hk := str(hf.get("k", ""))
@@ -1996,6 +2052,16 @@ func _draw_sky_cutscene(vs: Vector2) -> void:
 			_cutin_node.draw_set_transform(Vector2(cx, cy), 0.0, Vector2(eff_f, 1.0))
 			_cutin_node.draw_texture_rect(htex, Rect2(Vector2(-dw * 0.5, -dh * 0.5), Vector2(dw, dh)), false, Color(1.0, 1.0, 1.0, alpha))
 			_cutin_node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		var ptex := _get_portrait_tex(_sky_owner_td)
+		if ptex != null:
+			var ptsz := ptex.get_size()
+			var sc_p := (vs.y * 0.74) / maxf(1.0, ptsz.y)
+			var dw_p := ptsz.x * sc_p
+			var dh_p := ptsz.y * sc_p
+			var slide_p := (1.0 - p_in) * 140.0 * _sky_facing
+			var bob_p := sin(float(elapsed) * 0.25) * 8.0
+			_cutin_node.draw_texture_rect(ptex, Rect2(Vector2(vs.x * 0.50 - dw_p * 0.5 + slide_p, vs.y * 0.41 - dh_p * 0.5 + bob_p), Vector2(dw_p, dh_p)), false, Color(1.0, 1.0, 1.0, alpha))
 	# 3. Cinema letterbox framing + raised slanted title banner (zero overlap with Boss HP bar!)
 	var top_bar_h := 54.0
 	var bot_bar_h := 114.0
@@ -2196,6 +2262,34 @@ func step_60hz(dt: float) -> void:
 		_assist_cd = maxf(0.0, _assist_cd - dt)
 	if _dash_bolt_cd > 0:
 		_dash_bolt_cd -= 1
+
+	# Armor Break [O] finisher window countdown & climax payoff
+	if _finisher_prompt_ticks > 0:
+		if not is_instance_valid(_finisher_target) or _finisher_target.dead or _finisher_target.guard_broken_ticks <= 0:
+			_finisher_prompt_ticks = 0
+			_finisher_target = null
+			if _finisher_panel != null:
+				_finisher_panel.visible = false
+		else:
+			_finisher_prompt_ticks -= 1
+			if _finisher_bar != null:
+				_finisher_bar.size.x = 290.0 * (float(_finisher_prompt_ticks) / 90.0)
+			if _finisher_prompt_ticks == 0 and _finisher_panel != null:
+				_finisher_panel.visible = false
+				_finisher_target = null
+	if _finisher_execute_ticks > 0:
+		_finisher_execute_ticks -= 1
+		if _finisher_execute_ticks == 0 and is_instance_valid(_finisher_target) and not _finisher_target.dead:
+			var ft := _finisher_target
+			_finisher_target = null
+			ft.armor = 0.0
+			_register_hit(ft, {
+				"dmg": 340.0, "kb_x": 380.0, "launch_y": 540.0,
+				"stun": 0.9, "hitstop": 0.25, "unblockable": true,
+				"spark": _find_spark(td), "spark_sc": 1.35, "shake": 20.0,
+			}, player.facing if is_instance_valid(player) else 1.0, td)
+			if _backdrop != null and _backdrop.has_method("add_ground_crater"):
+				_backdrop.add_ground_crater(ft.global_position, 78.0)
 	if _assist_lbl != null:
 		if _assist_cd <= 0.0:
 			_assist_lbl.text = "[V] Hỗ trợ: SẴN SÀNG"
@@ -2678,6 +2772,49 @@ func _refresh_style_hud() -> void:
 		var frac := clampf((_style_pts - lo) / maxf(1.0, hi - lo), 0.0, 1.0)
 		_style_fill.size.x = 124.0 * frac
 		_style_fill.color = STYLE_COLS[_style_rank_idx]
+
+
+func trigger_break_finisher() -> void:
+	if _finisher_prompt_ticks <= 0 or not is_instance_valid(_finisher_target) or _finisher_target.dead or player == null:
+		return
+	_finisher_prompt_ticks = 0
+	if _finisher_panel != null:
+		_finisher_panel.visible = false
+	var ev := {
+		"bg_anim": "", "hero_anim": "", "ticks": 46,
+		"bg_tint": [0.35, 0.20, 0.85, 1.0],
+		"color": [0.32, 0.86, 1.0, 1.0],
+		"title": "HOLLOW EXECUTION!", "subtitle": "ARMOR BREAK FINISHER",
+	}
+	match td.slug:
+		"gojo":
+			ev["bg_tint"] = [0.28, 0.16, 0.72, 1.0]
+			ev["color"] = [0.76, 0.36, 1.0, 1.0]
+			ev["title"] = "HOLLOW PURPLE FINISHER!"
+			ev["subtitle"] = "UNLIMITED VOID • EXECUTION"
+		"boruto":
+			ev["bg_tint"] = [0.08, 0.44, 0.78, 1.0]
+			ev["color"] = [0.28, 0.94, 1.0, 1.0]
+			ev["title"] = "UZUHIKO FINISHER!"
+			ev["subtitle"] = "KARMA • PLANETARY EXECUTION"
+		"yuno":
+			ev["bg_tint"] = [0.08, 0.56, 0.36, 1.0]
+			ev["color"] = [0.32, 1.0, 0.62, 1.0]
+			ev["title"] = "SPIRIT STORM FINISHER!"
+			ev["subtitle"] = "SAINT STAGE • EXECUTION"
+		"luffy":
+			ev["bg_anim"] = "73008" if td.actions.has("73008") else ""
+			ev["hero_anim"] = "bajrang_sky_hero" if td.actions.has("bajrang_sky_hero") else ""
+			ev["hero_fill"] = 0.94
+			ev["bg_tint"] = [0.95, 0.72, 0.54, 1.0]
+			ev["color"] = [1.0, 0.84, 0.24, 1.0]
+			ev["title"] = "BAJRANG FINISHER!"
+			ev["subtitle"] = "GEAR 5 • DRUMS OF LIBERATION"
+	trigger_silence_beat(12)
+	trigger_sky_cutscene(player, ev)
+	trigger_superpause(player, 42)
+	add_style_points(220.0)
+	_finisher_execute_ticks = 42
 
 
 func trigger_perfect_counter(attacker: TimelineFighter25D) -> void:
