@@ -16,6 +16,7 @@ const BG_GOLD_PATH := "res://assets/backgrounds/domain_gold.png"
 
 var _sky_sprite: Sprite2D = null
 var _particles: CPUParticles2D = null
+var _fg_layer: Node2D = null
 var _camera: Camera2D = null
 var _base_sky_scale := Vector2(1.0, 1.0)
 var _sky_tint: Color = Color.WHITE
@@ -64,6 +65,10 @@ func _ready() -> void:
 		set_universe_theme(universe_theme)
 	elif sky_texture != null:
 		set_theme_texture(sky_texture, accent_color)
+	_fg_layer = Node2D.new()
+	_fg_layer.z_index = 35
+	_fg_layer.draw.connect(_draw_foreground)
+	add_child(_fg_layer)
 	queue_redraw()
 
 
@@ -184,6 +189,8 @@ func _process(delta: float) -> void:
 				-_camera.global_position.x * parallax_strength,
 				-140.0 - _camera.global_position.y * (parallax_strength * 0.5)
 			)
+	if _fg_layer != null:
+		_fg_layer.queue_redraw()
 	queue_redraw()
 
 
@@ -211,25 +218,50 @@ func _draw() -> void:
 	if _phase2_blend > 0.01:
 		draw_rect(Rect2(-980, -680, 1960, r.position.y + 680), Color(0.55, 0.04, 0.08, 0.24 * _phase2_blend))
 
-	# 2. Translucent 2.5D arena floor deck
+	# 2. Translucent 2.5D arena floor deck + soft horizon fog blend
+	draw_rect(Rect2(r.position.x - 40.0, r.position.y - 46.0, r.size.x + 80.0, 46.0), Color(eff_acc.r * 0.16, eff_acc.g * 0.16, eff_acc.b * 0.22, 0.28))
 	draw_rect(r, _floor_fill)
 
-	# Perspective grid lines converging slightly toward the horizon
+	# Extruded front cliff slab lip (gives genuine 2.5D physical floor thickness!)
+	var slab_h := 54.0
+	var slab_col := Color(_floor_fill.r * 0.45, _floor_fill.g * 0.45, _floor_fill.b * 0.52, 0.96)
+	draw_rect(Rect2(r.position.x - 14.0, r.end.y, r.size.x + 28.0, slab_h), slab_col)
+	draw_line(Vector2(r.position.x - 14.0, r.end.y + 4.0), Vector2(r.end.x + 14.0, r.end.y + 4.0), Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.55), 3.0)
+	var step_x := 110.0
+	var cur_x := r.position.x
+	while cur_x <= r.end.x:
+		draw_line(Vector2(cur_x, r.end.y + 2.0), Vector2(cur_x, r.end.y + slab_h), Color(0.0, 0.0, 0.0, 0.52), 2.0)
+		cur_x += step_x
+
+	# Physical beveled side boundary walls/pillars (real Wall Bounce anchors!)
+	if not universe_theme.is_empty():
+		var wall_col := Color(_floor_fill.r * 0.65, _floor_fill.g * 0.65, _floor_fill.b * 0.72, 0.92)
+		for side in [-1.0, 1.0]:
+			var wx := (r.position.x - 36.0) if side < 0.0 else r.end.x
+			var w_rect := Rect2(wx, r.position.y - 110.0, 36.0, r.size.y + 110.0 + slab_h)
+			draw_rect(w_rect, wall_col)
+			draw_rect(w_rect, Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.42), false, 2.0)
+			# Pillar cap
+			draw_rect(Rect2(wx - 6.0, r.position.y - 122.0, 48.0, 16.0), Color(wall_col.r * 1.35, wall_col.g * 1.35, wall_col.b * 1.35, 0.96))
+			var inner_x := r.position.x if side < 0.0 else r.end.x
+			draw_line(Vector2(inner_x, r.position.y - 108.0), Vector2(inner_x, r.end.y), Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.65), 3.0)
+
+	# Perspective grid lines (subtle stone-tile seams)
 	var horizon_y := r.position.y
 	var bottom_y := r.end.y
-	var grid_col := Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.22)
+	var grid_col := Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.14)
 	var rows := 6
 	for i in range(rows + 1):
 		var t := float(i) / float(rows)
 		var y := lerpf(horizon_y, bottom_y, t * t * 0.55 + t * 0.45)
-		draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), grid_col, 1.4 if i > 0 else 3.0)
+		draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), grid_col, 1.2 if i > 0 else 2.5)
 
-	var cols := 10
+	var cols := maxi(10, int(round(r.size.x / 110.0)))
 	for j in range(cols + 1):
 		var u := float(j) / float(cols)
-		var top_x := lerpf(r.position.x + 85.0, r.end.x - 85.0, u)
-		var bot_x := lerpf(r.position.x - 20.0, r.end.x + 20.0, u)
-		draw_line(Vector2(top_x, horizon_y), Vector2(bot_x, bottom_y), grid_col, 1.2)
+		var top_x := lerpf(r.position.x + 65.0, r.end.x - 65.0, u)
+		var bot_x := lerpf(r.position.x - 16.0, r.end.x + 16.0, u)
+		draw_line(Vector2(top_x, horizon_y), Vector2(bot_x, bottom_y), grid_col, 1.1)
 
 	# Theme center floor emblem (foreshortened oval rune)
 	_draw_floor_emblem(r, eff_acc)
@@ -237,11 +269,27 @@ func _draw() -> void:
 	# Persistent battle scars ("Sàn đấu biết đau" — wall fractures & ground craters!)
 	_draw_scars(eff_acc)
 
-	# Glowing horizon rim & arena border pulse
+	# Glowing horizon rim
 	var pulse := 0.68 + 0.30 * sin(_time * 2.2)
-	var rim := Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.88 * pulse)
-	draw_line(Vector2(r.position.x, horizon_y), Vector2(r.end.x, horizon_y), rim, 4.2)
-	draw_rect(r, Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.48), false, 2.5)
+	var rim := Color(eff_acc.r, eff_acc.g, eff_acc.b, 0.85 * pulse)
+	draw_line(Vector2(r.position.x, horizon_y), Vector2(r.end.x, horizon_y), rim, 4.0)
+
+
+func _draw_foreground() -> void:
+	if _fg_layer == null or universe_theme.is_empty():
+		return
+	# Foreground parallax framing silhouettes moving faster (1.28x camera!) for genuine 2.5D depth
+	var fpx := -_cam_x() * 0.28
+	var sil := Color(0.015, 0.015, 0.028, 0.72)
+	var rim := Color(accent_color.r, accent_color.g, accent_color.b, 0.20)
+	var base_y := floor_rect.end.y + 120.0
+	for gx in [-610.0, 560.0]:
+		var px := float(gx) + fpx
+		_fg_layer.draw_rect(Rect2(px, base_y - 250.0, 58.0, 260.0), sil)
+		_fg_layer.draw_rect(Rect2(px - 8.0, base_y - 262.0, 74.0, 18.0), sil)
+		_fg_layer.draw_line(Vector2(px + (58.0 if gx < 0.0 else 0.0), base_y - 245.0), Vector2(px + (58.0 if gx < 0.0 else 0.0), base_y), rim, 2.0)
+	# Subtle foreground bottom vignette edge anchoring camera depth
+	_fg_layer.draw_rect(Rect2(floor_rect.position.x - 400.0, floor_rect.end.y + 52.0, floor_rect.size.x + 800.0, 180.0), Color(0.01, 0.01, 0.02, 0.62))
 
 
 func _draw_floor_emblem(r: Rect2, eff_acc: Color) -> void:

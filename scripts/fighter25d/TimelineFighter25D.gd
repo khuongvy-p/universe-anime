@@ -424,7 +424,9 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	elif perfect_counter_ticks > 0 and _sprite != null:
 		_sprite.modulate = Color(0.62, 1.28, 1.68, 1.0) if (perfect_counter_ticks % 8 < 4) else Color(0.82, 1.12, 1.38, 1.0)
 	elif _sprite != null:
-		_sprite.modulate = base_tint
+		var z_t := clampf(remap(global_position.y, -60.0, 230.0, 0.0, 1.0), 0.0, 1.0)
+		var shade := lerpf(0.88, 1.0, z_t)
+		_sprite.modulate = Color(base_tint.r * shade, base_tint.g * shade, base_tint.b * shade, base_tint.a)
 
 	if _boss_aura != null and _boss_aura.get_child_count() > 0:
 		var au := _boss_aura.get_child(0) as Sprite2D
@@ -1183,11 +1185,13 @@ func _clamp_to_arena() -> void:
 
 
 func _update_visual_pos() -> void:
+	var z_t := clampf(remap(global_position.y, -60.0, 230.0, 0.0, 1.0), 0.0, 1.0)
+	var depth_s := lerpf(0.88, 1.08, z_t)
 	if _pivot != null:
 		_pivot.position = Vector2(0.0, -height)
-		_pivot.scale = squash_scale
+		_pivot.scale = squash_scale * depth_s
 	if _shadow != null:
-		var sh_s := clampf(1.0 - height / 360.0, 0.32, 1.0)
+		var sh_s := clampf(1.0 - height / 360.0, 0.32, 1.0) * depth_s
 		_shadow.scale = Vector2(sh_s, sh_s)
 		_shadow.modulate.a = clampf(1.0 - height / 420.0, 0.28, 1.0)
 
