@@ -1,0 +1,164 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/DemoArena.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://scenes/BattleCamera.tscn" id="2_cam"]
+[ext_resource type="PackedScene" path="res://scenes/LuffyPlayer.tscn" id="3_luffy"]
+[ext_resource type="PackedScene" path="res://scenes/TrainingBoss.tscn" id="4_boss"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(1040, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(32, 420)
+
+[node name="DemoArena" type="Node2D"]
+script = ExtResource("1_arena")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_left = -800.0
+offset_top = -500.0
+offset_right = 800.0
+offset_bottom = 500.0
+color = Color(0.08, 0.09, 0.14, 1)
+
+[node name="ArenaFloor" type="ColorRect" parent="."]
+offset_left = -500.0
+offset_top = -170.0
+offset_right = 500.0
+offset_bottom = 220.0
+color = Color(0.18, 0.21, 0.28, 1)
+
+[node name="FloorStripe" type="ColorRect" parent="ArenaFloor"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 980.0
+offset_bottom = 370.0
+color = Color(0.22, 0.25, 0.33, 1)
+
+[node name="CenterLine" type="ColorRect" parent="ArenaFloor"]
+layout_mode = 0
+offset_left = 497.0
+offset_top = 20.0
+offset_right = 503.0
+offset_bottom = 370.0
+color = Color(0.85, 0.68, 0.28, 0.45)
+
+[node name="ArenaWalls" type="StaticBody2D" parent="."]
+
+[node name="TopWall" type="CollisionShape2D" parent="ArenaWalls"]
+position = Vector2(0, -186)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="BottomWall" type="CollisionShape2D" parent="ArenaWalls"]
+position = Vector2(0, 236)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="LeftWall" type="CollisionShape2D" parent="ArenaWalls"]
+position = Vector2(-516, 25)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="RightWall" type="CollisionShape2D" parent="ArenaWalls"]
+position = Vector2(516, 25)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="LuffyPlayer" parent="Actors" instance=ExtResource("3_luffy")]
+position = Vector2(-180, 40)
+
+[node name="TrainingBoss" parent="Actors" instance=ExtResource("4_boss")]
+position = Vector2(180, 40)
+
+[node name="BattleCamera" parent="." instance=ExtResource("2_cam")]
+target_path = NodePath("../Actors/LuffyPlayer")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopLeft" type="VBoxContainer" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 344.0
+offset_bottom = 104.0
+
+[node name="PlayerName" type="Label" parent="HUD/Root/TopLeft"]
+layout_mode = 2
+text = "LUFFY GEAR 5"
+
+[node name="PlayerHP" type="ProgressBar" parent="HUD/Root/TopLeft"]
+custom_minimum_size = Vector2(300, 24)
+layout_mode = 2
+max_value = 150.0
+value = 150.0
+
+[node name="PlayerEnergy" type="ProgressBar" parent="HUD/Root/TopLeft"]
+custom_minimum_size = Vector2(240, 16)
+layout_mode = 2
+value = 60.0
+
+[node name="TopRight" type="VBoxContainer" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -344.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 90.0
+grow_horizontal = 0
+
+[node name="BossName" type="Label" parent="HUD/Root/TopRight"]
+layout_mode = 2
+text = "TRAINING BOSS (Z-VANISH TEST)"
+horizontal_alignment = 2
+
+[node name="BossHP" type="ProgressBar" parent="HUD/Root/TopRight"]
+custom_minimum_size = Vector2(300, 24)
+layout_mode = 2
+max_value = 320.0
+value = 320.0
+fill_mode = 1
+
+[node name="ComboLabel" type="Label" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 36.0
+offset_top = -100.0
+offset_right = 280.0
+offset_bottom = -30.0
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 44
+text = "0 HIT"
+
+[node name="HintLabel" type="Label" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = -36.0
+offset_right = 460.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+horizontal_alignment = 1
+text = "WASD: Di chuyen | Space/Shift: Dash / Z-Vanish | J: Combo | K: Hat tung | U: Ultimate"
+

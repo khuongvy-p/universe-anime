@@ -1,0 +1,1649 @@
+{
+  "name": "Luffy Gear 5",
+  "canvas_width": 360,
+  "canvas_height": 199,
+  "anchor_x": 180,
+  "anchor_y": 159,
+  "portrait": "res://assets/characters/luffy/portrait.png",
+  "animations": {
+    "idle": {
+      "action": 70000,
+      "loop": true,
+      "fps": 12.0,
+      "frame_count": 66,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1481.png",
+          "group": 0,
+          "index": 1481,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1483.png",
+          "group": 0,
+          "index": 1483,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1484.png",
+          "group": 0,
+          "index": 1484,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1485.png",
+          "group": 0,
+          "index": 1485,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1486.png",
+          "group": 0,
+          "index": 1486,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1481.png",
+          "group": 0,
+          "index": 1481,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1483.png",
+          "group": 0,
+          "index": 1483,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1484.png",
+          "group": 0,
+          "index": 1484,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1485.png",
+          "group": 0,
+          "index": 1485,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1486.png",
+          "group": 0,
+          "index": 1486,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1481.png",
+          "group": 0,
+          "index": 1481,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1483.png",
+          "group": 0,
+          "index": 1483,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1484.png",
+          "group": 0,
+          "index": 1484,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1485.png",
+          "group": 0,
+          "index": 1485,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1486.png",
+          "group": 0,
+          "index": 1486,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1481.png",
+          "group": 0,
+          "index": 1481,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1483.png",
+          "group": 0,
+          "index": 1483,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1484.png",
+          "group": 0,
+          "index": 1484,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1485.png",
+          "group": 0,
+          "index": 1485,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1486.png",
+          "group": 0,
+          "index": 1486,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1481.png",
+          "group": 0,
+          "index": 1481,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1483.png",
+          "group": 0,
+          "index": 1483,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1484.png",
+          "group": 0,
+          "index": 1484,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1485.png",
+          "group": 0,
+          "index": 1485,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1486.png",
+          "group": 0,
+          "index": 1486,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1481.png",
+          "group": 0,
+          "index": 1481,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1483.png",
+          "group": 0,
+          "index": 1483,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1484.png",
+          "group": 0,
+          "index": 1484,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1485.png",
+          "group": 0,
+          "index": 1485,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1486.png",
+          "group": 0,
+          "index": 1486,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1481.png",
+          "group": 0,
+          "index": 1481,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1483.png",
+          "group": 0,
+          "index": 1483,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1484.png",
+          "group": 0,
+          "index": 1484,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1485.png",
+          "group": 0,
+          "index": 1485,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1486.png",
+          "group": 0,
+          "index": 1486,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1481.png",
+          "group": 0,
+          "index": 1481,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1483.png",
+          "group": 0,
+          "index": 1483,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1484.png",
+          "group": 0,
+          "index": 1484,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1485.png",
+          "group": 0,
+          "index": 1485,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1486.png",
+          "group": 0,
+          "index": 1486,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1481.png",
+          "group": 0,
+          "index": 1481,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1483.png",
+          "group": 0,
+          "index": 1483,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1484.png",
+          "group": 0,
+          "index": 1484,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1485.png",
+          "group": 0,
+          "index": 1485,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1486.png",
+          "group": 0,
+          "index": 1486,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1481.png",
+          "group": 0,
+          "index": 1481,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1483.png",
+          "group": 0,
+          "index": 1483,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1484.png",
+          "group": 0,
+          "index": 1484,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1516.png",
+          "group": 0,
+          "index": 1516,
+          "ticks": 6,
+          "duration_sec": 0.1
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1521.png",
+          "group": 0,
+          "index": 1521,
+          "ticks": 8,
+          "duration_sec": 0.1333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1445.png",
+          "group": 0,
+          "index": 1445,
+          "ticks": 14,
+          "duration_sec": 0.2333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1446.png",
+          "group": 0,
+          "index": 1446,
+          "ticks": 14,
+          "duration_sec": 0.2333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1447.png",
+          "group": 0,
+          "index": 1447,
+          "ticks": 14,
+          "duration_sec": 0.2333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1448.png",
+          "group": 0,
+          "index": 1448,
+          "ticks": 14,
+          "duration_sec": 0.2333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1447.png",
+          "group": 0,
+          "index": 1447,
+          "ticks": 14,
+          "duration_sec": 0.2333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1446.png",
+          "group": 0,
+          "index": 1446,
+          "ticks": 14,
+          "duration_sec": 0.2333
+        }
+      ],
+      "sounds": []
+    },
+    "walk": {
+      "action": 70020,
+      "loop": true,
+      "fps": 12.0,
+      "frame_count": 8,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1495.png",
+          "group": 0,
+          "index": 1495,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1496.png",
+          "group": 0,
+          "index": 1496,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1497.png",
+          "group": 0,
+          "index": 1497,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1498.png",
+          "group": 0,
+          "index": 1498,
+          "ticks": 6,
+          "duration_sec": 0.1
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1499.png",
+          "group": 0,
+          "index": 1499,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1500.png",
+          "group": 0,
+          "index": 1500,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1501.png",
+          "group": 0,
+          "index": 1501,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1502.png",
+          "group": 0,
+          "index": 1502,
+          "ticks": 6,
+          "duration_sec": 0.1
+        }
+      ],
+      "sounds": []
+    },
+    "run": {
+      "action": 70100,
+      "loop": true,
+      "fps": 12.0,
+      "frame_count": 18,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1441.png",
+          "group": 0,
+          "index": 1441,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1521.png",
+          "group": 0,
+          "index": 1521,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1519.png",
+          "group": 0,
+          "index": 1519,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1520.png",
+          "group": 0,
+          "index": 1520,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1519.png",
+          "group": 0,
+          "index": 1519,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1520.png",
+          "group": 0,
+          "index": 1520,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1519.png",
+          "group": 0,
+          "index": 1519,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1520.png",
+          "group": 0,
+          "index": 1520,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1519.png",
+          "group": 0,
+          "index": 1519,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1520.png",
+          "group": 0,
+          "index": 1520,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1519.png",
+          "group": 0,
+          "index": 1519,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1520.png",
+          "group": 0,
+          "index": 1520,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1519.png",
+          "group": 0,
+          "index": 1519,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1520.png",
+          "group": 0,
+          "index": 1520,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1519.png",
+          "group": 0,
+          "index": 1519,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1520.png",
+          "group": 0,
+          "index": 1520,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1519.png",
+          "group": 0,
+          "index": 1519,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1520.png",
+          "group": 0,
+          "index": 1520,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        }
+      ],
+      "sounds": []
+    },
+    "dash": {
+      "action": 70160,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 4,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1448.png",
+          "group": 0,
+          "index": 1448,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1445.png",
+          "group": 0,
+          "index": 1445,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1511.png",
+          "group": 0,
+          "index": 1511,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1715.png",
+          "group": 0,
+          "index": 1715,
+          "ticks": 10,
+          "duration_sec": 0.1667
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_144_25.wav",
+        "res://assets/characters/luffy/sounds/snd_144_56.wav"
+      ]
+    },
+    "jump": {
+      "action": 70041,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 3,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1508.png",
+          "group": 0,
+          "index": 1508,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1509.png",
+          "group": 0,
+          "index": 1509,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1510.png",
+          "group": 0,
+          "index": 1510,
+          "ticks": 3,
+          "duration_sec": 0.05
+        }
+      ],
+      "sounds": []
+    },
+    "guard": {
+      "action": 70130,
+      "loop": true,
+      "fps": 12.0,
+      "frame_count": 1,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1527.png",
+          "group": 0,
+          "index": 1527,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        }
+      ],
+      "sounds": []
+    },
+    "combo1": {
+      "action": 70200,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 11,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1495.png",
+          "group": 0,
+          "index": 1495,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1566.png",
+          "group": 0,
+          "index": 1566,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1567.png",
+          "group": 0,
+          "index": 1567,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1568.png",
+          "group": 0,
+          "index": 1568,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1569.png",
+          "group": 0,
+          "index": 1569,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1570.png",
+          "group": 0,
+          "index": 1570,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1571.png",
+          "group": 0,
+          "index": 1571,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1571.png",
+          "group": 0,
+          "index": 1571,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1568.png",
+          "group": 0,
+          "index": 1568,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1567.png",
+          "group": 0,
+          "index": 1567,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1442.png",
+          "group": 0,
+          "index": 1442,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_144_23.wav",
+        "res://assets/characters/luffy/sounds/snd_96_24.wav",
+        "res://assets/characters/luffy/sounds/snd_96_33.wav",
+        "res://assets/characters/luffy/sounds/snd_144_24.wav"
+      ]
+    },
+    "combo2": {
+      "action": 70205,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 13,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1578.png",
+          "group": 0,
+          "index": 1578,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1579.png",
+          "group": 0,
+          "index": 1579,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1580.png",
+          "group": 0,
+          "index": 1580,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1581.png",
+          "group": 0,
+          "index": 1581,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1582.png",
+          "group": 0,
+          "index": 1582,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1583.png",
+          "group": 0,
+          "index": 1583,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1584.png",
+          "group": 0,
+          "index": 1584,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1585.png",
+          "group": 0,
+          "index": 1585,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1586.png",
+          "group": 0,
+          "index": 1586,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1586.png",
+          "group": 0,
+          "index": 1586,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1585.png",
+          "group": 0,
+          "index": 1585,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1593.png",
+          "group": 0,
+          "index": 1593,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1594.png",
+          "group": 0,
+          "index": 1594,
+          "ticks": 7,
+          "duration_sec": 0.1167
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_144_23.wav",
+        "res://assets/characters/luffy/sounds/snd_96_24.wav",
+        "res://assets/characters/luffy/sounds/snd_96_33.wav",
+        "res://assets/characters/luffy/sounds/snd_144_25.wav"
+      ]
+    },
+    "combo3": {
+      "action": 70210,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 7,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1611.png",
+          "group": 0,
+          "index": 1611,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1609.png",
+          "group": 0,
+          "index": 1609,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1610.png",
+          "group": 0,
+          "index": 1610,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1610.png",
+          "group": 0,
+          "index": 1610,
+          "ticks": 6,
+          "duration_sec": 0.1
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1612.png",
+          "group": 0,
+          "index": 1612,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1608.png",
+          "group": 0,
+          "index": 1608,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1594.png",
+          "group": 0,
+          "index": 1594,
+          "ticks": 8,
+          "duration_sec": 0.1333
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_144_26.wav",
+        "res://assets/characters/luffy/sounds/snd_96_24.wav",
+        "res://assets/characters/luffy/sounds/snd_96_33.wav",
+        "res://assets/characters/luffy/sounds/snd_0_41.wav"
+      ]
+    },
+    "air_launcher": {
+      "action": 70215,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 9,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1521.png",
+          "group": 0,
+          "index": 1521,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1578.png",
+          "group": 0,
+          "index": 1578,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1623.png",
+          "group": 0,
+          "index": 1623,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1624.png",
+          "group": 0,
+          "index": 1624,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1625.png",
+          "group": 0,
+          "index": 1625,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1625.png",
+          "group": 0,
+          "index": 1625,
+          "ticks": 6,
+          "duration_sec": 0.1
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1626.png",
+          "group": 0,
+          "index": 1626,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1627.png",
+          "group": 0,
+          "index": 1627,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1594.png",
+          "group": 0,
+          "index": 1594,
+          "ticks": 8,
+          "duration_sec": 0.1333
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_144_26.wav",
+        "res://assets/characters/luffy/sounds/snd_96_4.wav",
+        "res://assets/characters/luffy/sounds/snd_96_33.wav",
+        "res://assets/characters/luffy/sounds/snd_0_42.wav"
+      ]
+    },
+    "air_combo": {
+      "action": 70236,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 4,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1636.png",
+          "group": 0,
+          "index": 1636,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1636.png",
+          "group": 0,
+          "index": 1636,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1636.png",
+          "group": 0,
+          "index": 1636,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1636.png",
+          "group": 0,
+          "index": 1636,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_144_23.wav",
+        "res://assets/characters/luffy/sounds/snd_144_20.wav"
+      ]
+    },
+    "skill": {
+      "action": 71001,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 12,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1525.png",
+          "group": 0,
+          "index": 1525,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1532.png",
+          "group": 0,
+          "index": 1532,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1533.png",
+          "group": 0,
+          "index": 1533,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1534.png",
+          "group": 0,
+          "index": 1534,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1535.png",
+          "group": 0,
+          "index": 1535,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1536.png",
+          "group": 0,
+          "index": 1536,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1538.png",
+          "group": 0,
+          "index": 1538,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1539.png",
+          "group": 0,
+          "index": 1539,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1540.png",
+          "group": 0,
+          "index": 1540,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1541.png",
+          "group": 0,
+          "index": 1541,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1542.png",
+          "group": 0,
+          "index": 1542,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1543.png",
+          "group": 0,
+          "index": 1543,
+          "ticks": 3,
+          "duration_sec": 0.05
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_97_28.wav",
+        "res://assets/characters/luffy/sounds/snd_144_42.wav",
+        "res://assets/characters/luffy/sounds/snd_96_19.wav",
+        "res://assets/characters/luffy/sounds/snd_144_74.wav"
+      ]
+    },
+    "skill2": {
+      "action": 71100,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 10,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1544.png",
+          "group": 0,
+          "index": 1544,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1545.png",
+          "group": 0,
+          "index": 1545,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1546.png",
+          "group": 0,
+          "index": 1546,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1546.png",
+          "group": 0,
+          "index": 1546,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1546.png",
+          "group": 0,
+          "index": 1546,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1546.png",
+          "group": 0,
+          "index": 1546,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1546.png",
+          "group": 0,
+          "index": 1546,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1546.png",
+          "group": 0,
+          "index": 1546,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1546.png",
+          "group": 0,
+          "index": 1546,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_144_41.wav",
+        "res://assets/characters/luffy/sounds/snd_144_31.wav",
+        "res://assets/characters/luffy/sounds/snd_144_78.wav"
+      ]
+    },
+    "skill3": {
+      "action": 71170,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 9,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1521.png",
+          "group": 0,
+          "index": 1521,
+          "ticks": 25,
+          "duration_sec": 0.4167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1500.png",
+          "group": 0,
+          "index": 1500,
+          "ticks": 10,
+          "duration_sec": 0.1667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1519.png",
+          "group": 0,
+          "index": 1519,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1503.png",
+          "group": 0,
+          "index": 1503,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1504.png",
+          "group": 0,
+          "index": 1504,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1505.png",
+          "group": 0,
+          "index": 1505,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1506.png",
+          "group": 0,
+          "index": 1506,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1504.png",
+          "group": 0,
+          "index": 1504,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1505.png",
+          "group": 0,
+          "index": 1505,
+          "ticks": 1,
+          "duration_sec": 0.0167
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_950_1.wav",
+        "res://assets/characters/luffy/sounds/snd_144_92.wav",
+        "res://assets/characters/luffy/sounds/snd_144_93.wav",
+        "res://assets/characters/luffy/sounds/snd_144_94.wav"
+      ]
+    },
+    "skill4": {
+      "action": 71350,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 9,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1482.png",
+          "group": 0,
+          "index": 1482,
+          "ticks": 25,
+          "duration_sec": 0.4167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1442.png",
+          "group": 0,
+          "index": 1442,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1441.png",
+          "group": 0,
+          "index": 1441,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1545.png",
+          "group": 0,
+          "index": 1545,
+          "ticks": 8,
+          "duration_sec": 0.1333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1546.png",
+          "group": 0,
+          "index": 1546,
+          "ticks": 8,
+          "duration_sec": 0.1333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1544.png",
+          "group": 0,
+          "index": 1544,
+          "ticks": 10,
+          "duration_sec": 0.1667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1508.png",
+          "group": 0,
+          "index": 1508,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1509.png",
+          "group": 0,
+          "index": 1509,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1510.png",
+          "group": 0,
+          "index": 1510,
+          "ticks": 3,
+          "duration_sec": 0.05
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_950_2.wav",
+        "res://assets/characters/luffy/sounds/snd_144_87.wav",
+        "res://assets/characters/luffy/sounds/snd_144_107.wav",
+        "res://assets/characters/luffy/sounds/snd_144_94.wav"
+      ]
+    },
+    "ultimate": {
+      "action": 73002,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 10,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1549.png",
+          "group": 0,
+          "index": 1549,
+          "ticks": 25,
+          "duration_sec": 0.4167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1521.png",
+          "group": 0,
+          "index": 1521,
+          "ticks": 15,
+          "duration_sec": 0.25
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1636.png",
+          "group": 0,
+          "index": 1636,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1637.png",
+          "group": 0,
+          "index": 1637,
+          "ticks": 5,
+          "duration_sec": 0.0833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1638.png",
+          "group": 0,
+          "index": 1638,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1638.png",
+          "group": 0,
+          "index": 1638,
+          "ticks": 7,
+          "duration_sec": 0.1167
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1594.png",
+          "group": 0,
+          "index": 1594,
+          "ticks": 28,
+          "duration_sec": 0.4667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1508.png",
+          "group": 0,
+          "index": 1508,
+          "ticks": 15,
+          "duration_sec": 0.25
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1509.png",
+          "group": 0,
+          "index": 1509,
+          "ticks": 12,
+          "duration_sec": 0.2
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1510.png",
+          "group": 0,
+          "index": 1510,
+          "ticks": 11,
+          "duration_sec": 0.1833
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_144_97.wav",
+        "res://assets/characters/luffy/sounds/snd_7_23.wav",
+        "res://assets/characters/luffy/sounds/snd_7_2.wav",
+        "res://assets/characters/luffy/sounds/snd_144_129.wav",
+        "res://assets/characters/luffy/sounds/snd_35_2.wav",
+        "res://assets/characters/luffy/sounds/snd_96_33.wav",
+        "res://assets/characters/luffy/sounds/snd_7_49.wav",
+        "res://assets/characters/luffy/sounds/snd_144_130.wav"
+      ]
+    },
+    "ultimate2": {
+      "action": 71301,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 3,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1578.png",
+          "group": 0,
+          "index": 1578,
+          "ticks": 15,
+          "duration_sec": 0.25
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1547.png",
+          "group": 0,
+          "index": 1547,
+          "ticks": 35,
+          "duration_sec": 0.5833
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1548.png",
+          "group": 0,
+          "index": 1548,
+          "ticks": 35,
+          "duration_sec": 0.5833
+        }
+      ],
+      "sounds": []
+    },
+    "hurt": {
+      "action": 70163,
+      "loop": false,
+      "fps": 12.0,
+      "frame_count": 6,
+      "frames": [
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1521.png",
+          "group": 0,
+          "index": 1521,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1594.png",
+          "group": 0,
+          "index": 1594,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1656.png",
+          "group": 0,
+          "index": 1656,
+          "ticks": 2,
+          "duration_sec": 0.0333
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1661.png",
+          "group": 0,
+          "index": 1661,
+          "ticks": 6,
+          "duration_sec": 0.1
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1656.png",
+          "group": 0,
+          "index": 1656,
+          "ticks": 3,
+          "duration_sec": 0.05
+        },
+        {
+          "texture": "res://assets/characters/luffy/sprites/spr_0_1603.png",
+          "group": 0,
+          "index": 1603,
+          "ticks": 4,
+          "duration_sec": 0.0667
+        }
+      ],
+      "sounds": [
+        "res://assets/characters/luffy/sounds/snd_144_56.wav"
+      ]
+    }
+  }
+}

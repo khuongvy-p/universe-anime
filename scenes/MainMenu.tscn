@@ -1,0 +1,89 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/MainMenu.gd" id="1_mm"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/domain_ice.png" id="2_bg"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mm")
+
+[node name="BG" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="AccentBar" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 180.0
+offset_bottom = 320.0
+grow_horizontal = 2
+color = Color(0.14, 0.22, 0.42, 0.42)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 48
+text = "UNIVERSE ANIME"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.88, 1, 0.9)
+theme_override_font_sizes/font_size = 18
+text = "ONE PIECE  •  BORUTO  •  JJK  •  BLACK CLOVER"
+horizontal_alignment = 1
+
+[node name="PlayBtn" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "CHƠI MỚI"
+
+[node name="ContinueBtn" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "TIẾP TỤC (SẢNH ĐA VŨ TRỤ)"
+
+[node name="GojoMugenBtn" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.92, 1, 1)
+text = "★ MUGEN ARENA — GOJO SATORU ★"
+
+[node name="FullscreenBtn" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "BẬT / TẮT TOÀN MÀN HÌNH"
+
+[node name="QuitBtn" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "THOÁT"
+

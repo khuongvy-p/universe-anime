@@ -1,0 +1,548 @@
+[gd_resource type="SpriteFrames" load_steps=128 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_369.png" id="1_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_370.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_371.png" id="3_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_372.png" id="4_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_373.png" id="5_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_374.png" id="6_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_375.png" id="7_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_376.png" id="8_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_377.png" id="9_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_378.png" id="10_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_379.png" id="11_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_380.png" id="12_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_381.png" id="13_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_382.png" id="14_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_383.png" id="15_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_384.png" id="16_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_385.png" id="17_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_386.png" id="18_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_387.png" id="19_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1469.png" id="20_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1470.png" id="21_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1480.png" id="22_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1481.png" id="23_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1482.png" id="24_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1483.png" id="25_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1484.png" id="26_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1485.png" id="27_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1486.png" id="28_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1487.png" id="29_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1471.png" id="30_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1472.png" id="31_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1473.png" id="32_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1474.png" id="33_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1475.png" id="34_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1476.png" id="35_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1477.png" id="36_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1478.png" id="37_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_1479.png" id="38_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_216.png" id="39_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_217.png" id="40_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_218.png" id="41_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_219.png" id="42_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_220.png" id="43_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_221.png" id="44_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_222.png" id="45_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_223.png" id="46_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_224.png" id="47_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_225.png" id="48_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_226.png" id="49_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_198.png" id="50_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_199.png" id="51_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_200.png" id="52_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_201.png" id="53_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_202.png" id="54_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_203.png" id="55_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_204.png" id="56_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_205.png" id="57_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_206.png" id="58_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_207.png" id="59_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_188.png" id="60_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_189.png" id="61_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_190.png" id="62_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_191.png" id="63_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_192.png" id="64_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_193.png" id="65_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_194.png" id="66_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_195.png" id="67_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_196.png" id="68_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_197.png" id="69_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_197.png" id="70_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_197.png" id="71_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_197.png" id="72_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_197.png" id="73_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_108.png" id="74_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_109.png" id="75_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_110.png" id="76_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_111.png" id="77_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_112.png" id="78_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_113.png" id="79_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_114.png" id="80_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_115.png" id="81_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_116.png" id="82_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_117.png" id="83_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_118.png" id="84_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_119.png" id="85_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_120.png" id="86_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_121.png" id="87_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_122.png" id="88_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_123.png" id="89_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_124.png" id="90_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_125.png" id="91_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_126.png" id="92_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_127.png" id="93_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_269.png" id="94_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_270.png" id="95_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_271.png" id="96_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_272.png" id="97_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_273.png" id="98_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_274.png" id="99_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_275.png" id="100_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_276.png" id="101_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_277.png" id="102_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_278.png" id="103_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_279.png" id="104_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_280.png" id="105_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_281.png" id="106_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_282.png" id="107_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_283.png" id="108_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_284.png" id="109_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_285.png" id="110_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_286.png" id="111_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_287.png" id="112_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_288.png" id="113_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_395.png" id="114_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_401.png" id="115_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_402.png" id="116_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_403.png" id="117_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_404.png" id="118_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_405.png" id="119_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_406.png" id="120_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_407.png" id="121_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_408.png" id="122_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_396.png" id="123_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_397.png" id="124_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_398.png" id="125_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_399.png" id="126_tex"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/vfx/vfx_0_400.png" id="127_tex"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 2.0,
+"texture": ExtResource("1_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("2_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("3_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("4_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("5_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("6_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("7_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("8_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("9_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("10_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("11_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("12_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("13_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("14_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("15_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("16_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("17_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("18_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("19_tex")
+}],
+"loop": false,
+"name": &"hit",
+"speed": 60.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("20_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_tex")
+}],
+"loop": false,
+"name": &"burst",
+"speed": 60.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("39_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("40_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("43_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("44_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("45_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("46_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("47_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("48_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("49_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("50_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("51_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("52_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("53_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("54_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("55_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("56_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("57_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("58_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("59_tex")
+}],
+"loop": false,
+"name": &"ult",
+"speed": 60.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": ExtResource("60_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("61_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("62_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("63_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("64_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("65_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("66_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("67_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("68_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("69_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("70_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("71_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("72_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("73_tex")
+}],
+"loop": true,
+"name": &"blue_vortex",
+"speed": 60.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": ExtResource("74_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("75_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("76_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("77_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("78_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("79_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("80_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("81_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("82_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("83_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("84_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("85_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("86_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("87_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("88_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("89_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("90_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("91_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("92_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("93_tex")
+}],
+"loop": true,
+"name": &"red_orb",
+"speed": 60.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("94_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("95_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("96_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("97_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("98_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("99_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("100_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("101_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("102_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("103_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("104_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("105_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("106_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("107_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("108_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("109_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("110_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("111_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("112_tex")
+}, {
+"duration": 1.0,
+"texture": ExtResource("113_tex")
+}],
+"loop": false,
+"name": &"red_explode",
+"speed": 60.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": ExtResource("114_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("115_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("116_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("117_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("118_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("119_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("120_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("121_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("122_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("123_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("124_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("125_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("126_tex")
+}, {
+"duration": 2.0,
+"texture": ExtResource("127_tex")
+}],
+"loop": false,
+"name": &"blue_spark",
+"speed": 60.0
+}]

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CharacterData.gd" id="1_cd"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/yuno/yuno_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/characters/yuno/portrait.png" id="3_port"]
+[ext_resource type="PackedScene" path="res://scenes/vfx/VFX_YunoWind.tscn" id="4_vfx"]
+
+[resource]
+script = ExtResource("1_cd")
+character_name = "Yuno Royal Knight"
+universe_id = 3
+max_hp = 145.0
+move_speed = 335.0
+base_damage = 12.0
+max_energy = 100.0
+sprite_frames = ExtResource("2_frames")
+cutin_portrait = ExtResource("3_port")
+skill_vfx_scene = ExtResource("4_vfx")
+sound_bank = {}
+tint_color = Color(1, 1, 1, 1)
+ultimate_title = "SPIRIT STORM!"
+skill_name = "Spirit Wind Slash"
+attack_speed_base = 1.16
+dodge_range = 240.0
+launcher_z = 490.0
+accent_color = Color(0.25, 1, 0.55, 1)

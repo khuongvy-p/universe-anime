@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CharacterData.gd" id="1_cd"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/boruto/boruto_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/characters/boruto/portrait.png" id="3_port"]
+[ext_resource type="PackedScene" path="res://scenes/vfx/VFXBorutoKarma.tscn" id="4_vfx"]
+
+[resource]
+script = ExtResource("1_cd")
+character_name = "Boruto Uzumaki"
+universe_id = 1
+max_hp = 140.0
+move_speed = 325.0
+base_damage = 11.0
+max_energy = 100.0
+sprite_frames = ExtResource("2_frames")
+cutin_portrait = ExtResource("3_port")
+skill_vfx_scene = ExtResource("4_vfx")
+sound_bank = {}
+tint_color = Color(1, 1, 1, 1)
+ultimate_title = "UZUHIKO RASENGAN!"
+skill_name = "Vanishing Rasengan"
+attack_speed_base = 1.24
+dodge_range = 235.0
+launcher_z = 420.0
+accent_color = Color(0.3, 0.92, 1, 1)

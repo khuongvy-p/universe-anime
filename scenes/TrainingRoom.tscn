@@ -1,0 +1,132 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/TrainingRoom.gd" id="1_tr"]
+[ext_resource type="PackedScene" path="res://scenes/ArenaBackdrop25D.tscn" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/LuffyPlayer.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/BattleCamera.tscn" id="4_cam"]
+[ext_resource type="PackedScene" path="res://scenes/PauseMenu.tscn" id="5_pm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(1060, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(32, 420)
+
+[node name="TrainingRoom" type="Node2D"]
+script = ExtResource("1_tr")
+
+[node name="ArenaBackdrop25D" parent="." instance=ExtResource("2_bg")]
+floor_rect = Rect2(-520, -170, 1040, 390)
+accent_color = Color(0.32, 0.88, 1, 0.82)
+camera_path = NodePath("../BattleCamera")
+
+[node name="ArenaWalls" type="StaticBody2D" parent="."]
+
+[node name="TopWall" type="CollisionShape2D" parent="ArenaWalls"]
+position = Vector2(0, -186)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="BottomWall" type="CollisionShape2D" parent="ArenaWalls"]
+position = Vector2(0, 236)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="LeftWall" type="CollisionShape2D" parent="ArenaWalls"]
+position = Vector2(-536, 25)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="RightWall" type="CollisionShape2D" parent="ArenaWalls"]
+position = Vector2(536, 25)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="LuffyPlayer" parent="Actors" instance=ExtResource("3_player")]
+position = Vector2(-140, 35)
+
+[node name="BattleCamera" parent="." instance=ExtResource("4_cam")]
+target_path = NodePath("../Actors/LuffyPlayer")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CharBar" type="HBoxContainer" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 620.0
+offset_bottom = 48.0
+theme_override_constants/separation = 8
+
+[node name="TopRight" type="VBoxContainer" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -280.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = 72.0
+grow_horizontal = 0
+
+[node name="DummyLabel" type="Label" parent="HUD/Root/TopRight"]
+layout_mode = 2
+text = "DUMMY (BẤT TỬ / VÔ HẠN NĂNG LƯỢNG)"
+horizontal_alignment = 2
+
+[node name="DummyHP" type="ProgressBar" parent="HUD/Root/TopRight"]
+custom_minimum_size = Vector2(240, 18)
+layout_mode = 2
+value = 100.0
+
+[node name="DummyArmor" type="ProgressBar" parent="HUD/Root/TopRight"]
+modulate = Color(1, 0.85, 0.2, 1)
+custom_minimum_size = Vector2(240, 10)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="ComboLabel" type="Label" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 36.0
+offset_top = -100.0
+offset_right = 280.0
+offset_bottom = -30.0
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 44
+text = "0 HIT"
+
+[node name="AnimInfo" type="Label" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -520.0
+offset_top = -54.0
+offset_right = 520.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.88, 0.96, 1, 0.95)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+text = "Anim: idle | Frame: 1/4"
+
+[node name="PauseMenu" parent="." instance=ExtResource("5_pm")]
+

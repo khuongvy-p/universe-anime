@@ -1,0 +1,677 @@
+{
+  "name": "Boruto Uzumaki",
+  "canvas_width": 360,
+  "canvas_height": 162,
+  "anchor_x": 180,
+  "anchor_y": 122,
+  "portrait": "res://assets/characters/boruto/portrait.png",
+  "sounds": [
+    "res://assets/characters/boruto/sounds/snd_0_3.wav",
+    "res://assets/characters/boruto/sounds/snd_0_4.wav",
+    "res://assets/characters/boruto/sounds/snd_0_5.wav",
+    "res://assets/characters/boruto/sounds/snd_0_6.wav",
+    "res://assets/characters/boruto/sounds/snd_0_27.wav",
+    "res://assets/characters/boruto/sounds/snd_0_28.wav",
+    "res://assets/characters/boruto/sounds/snd_1_48.wav",
+    "res://assets/characters/boruto/sounds/snd_7_14.wav",
+    "res://assets/characters/boruto/sounds/snd_10_102.wav",
+    "res://assets/characters/boruto/sounds/snd_180_0.wav",
+    "res://assets/characters/boruto/sounds/snd_200_1.wav",
+    "res://assets/characters/boruto/sounds/snd_240_5.wav",
+    "res://assets/characters/boruto/sounds/snd_401_1.wav",
+    "res://assets/characters/boruto/sounds/snd_9110_0.wav",
+    "res://assets/characters/boruto/sounds/snd_9120_0.wav",
+    "res://assets/characters/boruto/sounds/snd_9600_2.wav"
+  ],
+  "animations": {
+    "idle": {
+      "loop": true,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_2.png",
+          "ticks": 8
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_2.png",
+          "ticks": 9
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_1.png",
+          "ticks": 9
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_1.png",
+          "ticks": 9
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_3.png",
+          "ticks": 9
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_3.png",
+          "ticks": 9
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_1.png",
+          "ticks": 9
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_1.png",
+          "ticks": 9
+        }
+      ]
+    },
+    "walk": {
+      "loop": true,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_0.png",
+          "ticks": 6
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_1.png",
+          "ticks": 6
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_2.png",
+          "ticks": 6
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_3.png",
+          "ticks": 6
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_4.png",
+          "ticks": 6
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_5.png",
+          "ticks": 6
+        }
+      ]
+    },
+    "run": {
+      "loop": true,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_10_0.png",
+          "ticks": 1
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_10_1.png",
+          "ticks": 1
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_0.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_1.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_2.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_3.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_4.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_5.png",
+          "ticks": 4
+        }
+      ]
+    },
+    "dash": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_10_0.png",
+          "ticks": 1
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_10_1.png",
+          "ticks": 1
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_0.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_1.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_2.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_3.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_4.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_20_5.png",
+          "ticks": 4
+        }
+      ]
+    },
+    "jump": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_40_0.png",
+          "ticks": 5
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_40_1.png",
+          "ticks": 5
+        }
+      ]
+    },
+    "combo1": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_79.png",
+          "ticks": 7
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_80.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_80.png",
+          "ticks": 7
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_81.png",
+          "ticks": 4
+        }
+      ]
+    },
+    "combo2": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_78.png",
+          "ticks": 5
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_76.png",
+          "ticks": 5
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_77.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_77.png",
+          "ticks": 7
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_78.png",
+          "ticks": 5
+        }
+      ]
+    },
+    "combo3": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_0.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_24.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_25.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_40.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_40.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_40.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_57.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_58.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_59.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_59.png",
+          "ticks": 20
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_60.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_60.png",
+          "ticks": 3
+        }
+      ]
+    },
+    "air_launcher": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1057_0.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1057_1.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1057_2.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1057_3.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1057_4.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1057_5.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1057_6.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1057_7.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1057_8.png",
+          "ticks": 2
+        }
+      ]
+    },
+    "air_combo": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_91.png",
+          "ticks": 5
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_93.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_93.png",
+          "ticks": 7
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_91.png",
+          "ticks": 5
+        }
+      ]
+    },
+    "skill": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_0.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_24.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_25.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_40.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_40.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_40.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_57.png",
+          "ticks": 8
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_58.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_59.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_59.png",
+          "ticks": 20
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_60.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_60.png",
+          "ticks": 3
+        }
+      ]
+    },
+    "skill2": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_0.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_1.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_2.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_3.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_4.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_5.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_6.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_7.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_1.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_2.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_3.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_4.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_5.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_8.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_7016_9.png",
+          "ticks": 3
+        }
+      ]
+    },
+    "skill3": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_24.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_25.png",
+          "ticks": 6
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_81.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_82.png",
+          "ticks": 8
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_81.png",
+          "ticks": 6
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_80.png",
+          "ticks": 8
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_79.png",
+          "ticks": 6
+        }
+      ]
+    },
+    "skill4": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_326_2.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_326_3.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_326_2.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_326_1.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_326_2.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_326_3.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_326_2.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_326_1.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_326_2.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_10_0.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_121.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_121.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_0_121.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_10_1.png",
+          "ticks": 4
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_10_0.png",
+          "ticks": 4
+        }
+      ]
+    },
+    "ultimate": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_24.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_23.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_64.png",
+          "ticks": 7
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_64.png",
+          "ticks": 7
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_64.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_149.png",
+          "ticks": 7
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_149.png",
+          "ticks": 7
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_56.png",
+          "ticks": 10
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_49.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_49.png",
+          "ticks": 3
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_49.png",
+          "ticks": 15
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1_49.png",
+          "ticks": 5
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_10_0.png",
+          "ticks": 5
+        }
+      ]
+    },
+    "ultimate2": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_0.png",
+          "ticks": 5
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_1.png",
+          "ticks": 5
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_2.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_3.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_4.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_5.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_6.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_7.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_8.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_9.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_10.png",
+          "ticks": 2
+        },
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_1042_11.png",
+          "ticks": 2
+        }
+      ]
+    },
+    "hurt": {
+      "loop": false,
+      "frames": [
+        {
+          "texture": "res://assets/characters/boruto/sprites/spr_6000_0.png",
+          "ticks": 8
+        }
+      ]
+    }
+  }
+}

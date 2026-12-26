@@ -1,0 +1,56 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/BaseCharacter.gd" id="1_base"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
+radius = 18.0
+height = 36.0
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_aura"]
+blend_mode = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
+size = Vector2(72, 76)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(46, 86)
+
+[node name="BaseCharacter" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_base")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_body")
+
+[node name="GroundShadow" type="Sprite2D" parent="."]
+z_index = -1
+
+[node name="VisualPivot" type="Node2D" parent="."]
+
+[node name="AuraSprite" type="Sprite2D" parent="VisualPivot"]
+visible = false
+material = SubResource("CanvasItemMaterial_aura")
+position = Vector2(0, -45)
+scale = Vector2(1.4, 1.4)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualPivot"]
+texture_filter = 1
+scale = Vector2(1.18, 1.18)
+centered = true
+offset = Vector2(0, -59)
+
+[node name="Hitbox" type="Area2D" parent="VisualPivot"]
+position = Vector2(46, -42)
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VisualPivot/Hitbox"]
+shape = SubResource("RectangleShape2D_hit")
+
+[node name="Hurtbox" type="Area2D" parent="VisualPivot"]
+position = Vector2(0, -42)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VisualPivot/Hurtbox"]
+shape = SubResource("RectangleShape2D_hurt")
+

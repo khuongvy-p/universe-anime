@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/CharacterData.gd" id="1_cd"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/gojo/gojo_exact_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/characters/gojo/portrait.png" id="3_port"]
+[ext_resource type="PackedScene" path="res://scenes/vfx/VFXGojoLimitless.tscn" id="4_vfx"]
+
+[resource]
+script = ExtResource("1_cd")
+character_name = "Gojo Satoru"
+universe_id = 2
+max_hp = 155.0
+move_speed = 310.0
+base_damage = 13.0
+max_energy = 100.0
+sprite_frames = ExtResource("2_frames")
+cutin_portrait = ExtResource("3_port")
+skill_vfx_scene = ExtResource("4_vfx")
+sound_bank = {}
+tint_color = Color(1, 1, 1, 1)
+ultimate_title = "HOLLOW PURPLE!"
+skill_name = "Reversal: Red"
+attack_speed_base = 1.08
+dodge_range = 300.0
+launcher_z = 435.0
+accent_color = Color(0.75, 0.3, 1, 1)
