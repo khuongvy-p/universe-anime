@@ -6,7 +6,11 @@ extends Node2D
 ## Counter-Hits, Boss Escape Burst, K.O. slow-mo, 4 fighters / 8 forms [1-4]/[F], [TAB] Move List.
 
 const BG_ICE := preload("res://assets/backgrounds/domain_ice.png")
+const ORB_PICKER_SCENE := preload("res://scenes/SoulOrbPickerUI.tscn")
+const DIALOGUE_SCENE := preload("res://scenes/DialogueUI.tscn")
 const FLOOR_RECT := Rect2(-520, -60, 1040, 290)
+const CANONICAL_NAMES := ["Gojo Satoru", "Boruto Uzumaki", "Yuno Royal Knight", "Luffy Gear 5"]
+const ASSIST_COOLDOWN := 10.0
 
 const ROSTER := [
 	{"slug": "gojo",   "short": "[1] Gojo",     "forms": [
@@ -105,6 +109,33 @@ var _sky_sub: String = ""
 var _sky_col: Color = Color(1.0, 0.2, 0.2, 1.0)
 var _sky_facing: float = 1.0
 
+var arena_mode: String = "free"
+var run_stage: int = 0
+var run_boss_idx: int = -1
+var run_diff: int = 1
+var _boss_slot_active: int = -1
+var _run_time: float = 0.0
+var _run_max_combo: int = 0
+var _run_vanishes: int = 0
+var _intro_active: bool = false
+var _intro_shown: bool = false
+var _orb_active: bool = false
+var _result_active: bool = false
+var _vs_ticks: int = 0
+var _pending_result_ticks: int = 0
+var _pending_result_win: bool = false
+var _assist_cd: float = 0.0
+var _assists: Array = []
+var _orb_picker: SoulOrbPickerUI = null
+var _dialogue_ui: DialogueUI = null
+var _run_buffs_lbl: Label = null
+var _assist_lbl: Label = null
+var _vs_overlay: Control = null
+var _vs_lbl: Label = null
+var _result_panel: PanelContainer = null
+var _result_title_lbl: Label = null
+var _result_info_lbl: Label = null
+
 var _title_lbl: Label = null
 var _help_lbl: Label = null
 var _mode_btn: Button = null
@@ -168,7 +199,26 @@ func _ready() -> void:
 			roster_data.append(forms_arr[0])
 	if roster_data.is_empty():
 		return
-	td = roster_data[0]
+
+	if has_node("/root/GameManager"):
+		var gm := get_node("/root/GameManager")
+		var gm_mode: String = str(gm.arena_mode)
+		if gm_mode == "dungeon" or gm_mode == "boss_rush":
+			arena_mode = gm_mode
+			active_idx = clampi(int(gm.selected_roster_idx), 0, roster_forms.size() - 1)
+			var f_arr: Array = roster_forms[active_idx]
+			active_form_idx = clampi(int(gm.selected_form_idx), 0, f_arr.size() - 1)
+			run_boss_idx = int(gm.boss_rush_roster_idx)
+			run_diff = int(gm.boss_rush_difficulty)
+			run_stage = 0 if arena_mode == "dungeon" else 2
+			duel_mode = (run_stage == 2)
+			roster_data[active_idx] = f_arr[active_form_idx]
+			td = f_arr[active_form_idx]
+		else:
+			arena_mode = "free"
+			td = roster_data[0]
+	else:
+		td = roster_data[0]
 
 	for _i in 6:
 		var ap := AudioStreamPlayer.new()
@@ -542,7 +592,116 @@ func _build_hud() -> void:
 	_help_lbl.add_theme_font_size_override("font_size", 12)
 	_help_lbl.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0))
 	root.add_child(_help_lbl)
+
+	_run_buffs_lbl = Label.new()
+	_run_buffs_lbl.position = Vector2(20, 154)
+	_run_buffs_lbl.add_theme_font_size_override("font_size", 13)
+	_run_buffs_lbl.add_theme_color_override("font_color", Color(0.55, 0.96, 0.72))
+	_run_buffs_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_run_buffs_lbl.add_theme_constant_override("outline_size", 4)
+	_run_buffs_lbl.visible = false
+	root.add_child(_run_buffs_lbl)
+
+	_assist_lbl = Label.new()
+	_assist_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_assist_lbl.offset_left = -260.0
+	_assist_lbl.offset_right = -18.0
+	_assist_lbl.offset_top = -82.0
+	_assist_lbl.offset_bottom = -56.0
+	_assist_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_assist_lbl.add_theme_font_size_override("font_size", 13)
+	_assist_lbl.add_theme_color_override("font_color", Color(0.55, 0.92, 1.0))
+	_assist_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_assist_lbl.add_theme_constant_override("outline_size", 4)
+	_assist_lbl.text = "[V] Hỗ trợ: SẴN SÀNG"
+	root.add_child(_assist_lbl)
+
+	# Dramatic diagonal VS Banner shown right after Boss DialogueUI closes
+	_vs_overlay = Control.new()
+	_vs_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vs_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vs_overlay.visible = false
+	root.add_child(_vs_overlay)
+	var vs_bg := ColorRect.new()
+	vs_bg.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+	vs_bg.offset_top = 240.0
+	vs_bg.offset_bottom = 376.0
+	vs_bg.color = Color(0.03, 0.04, 0.1, 0.88)
+	vs_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vs_overlay.add_child(vs_bg)
+	_vs_lbl = Label.new()
+	_vs_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vs_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_vs_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_vs_lbl.add_theme_font_size_override("font_size", 44)
+	_vs_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.25))
+	_vs_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_vs_lbl.add_theme_constant_override("outline_size", 10)
+	vs_bg.add_child(_vs_lbl)
+
+	# Victory / Defeat Result Panel for Dungeon & Boss Rush modes
+	_result_panel = PanelContainer.new()
+	_result_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_result_panel.offset_left = -260.0
+	_result_panel.offset_right = 260.0
+	_result_panel.offset_top = -170.0
+	_result_panel.offset_bottom = 170.0
+	_result_panel.visible = false
+	var rp_st := StyleBoxFlat.new()
+	rp_st.bg_color = Color(0.04, 0.05, 0.12, 0.94)
+	rp_st.border_color = Color(1.0, 0.82, 0.28, 0.92)
+	rp_st.set_border_width_all(3)
+	rp_st.set_corner_radius_all(12)
+	rp_st.set_content_margin_all(24)
+	_result_panel.add_theme_stylebox_override("panel", rp_st)
+	root.add_child(_result_panel)
+
+	var rp_v := VBoxContainer.new()
+	rp_v.alignment = BoxContainer.ALIGNMENT_CENTER
+	rp_v.add_theme_constant_override("separation", 14)
+	_result_panel.add_child(rp_v)
+
+	_result_title_lbl = Label.new()
+	_result_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_title_lbl.add_theme_font_size_override("font_size", 32)
+	_result_title_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_result_title_lbl.add_theme_constant_override("outline_size", 6)
+	rp_v.add_child(_result_title_lbl)
+
+	_result_info_lbl = Label.new()
+	_result_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_result_info_lbl.add_theme_font_size_override("font_size", 17)
+	_result_info_lbl.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0))
+	rp_v.add_child(_result_info_lbl)
+
+	var rp_btns := HBoxContainer.new()
+	rp_btns.alignment = BoxContainer.ALIGNMENT_CENTER
+	rp_btns.add_theme_constant_override("separation", 16)
+	rp_v.add_child(rp_btns)
+
+	var retry_b := Button.new()
+	retry_b.text = "CHƠI LẠI [ENTER]"
+	retry_b.custom_minimum_size = Vector2(180, 42)
+	retry_b.pressed.connect(_retry_run)
+	rp_btns.add_child(retry_b)
+
+	var hub_b := Button.new()
+	hub_b.text = "VỀ SẢNH [ESC]"
+	hub_b.custom_minimum_size = Vector2(180, 42)
+	hub_b.pressed.connect(_return_to_hub)
+	rp_btns.add_child(hub_b)
+
+	_orb_picker = ORB_PICKER_SCENE.instantiate() as SoulOrbPickerUI
+	add_child(_orb_picker)
+	_orb_picker.orb_picked.connect(_on_orb_picked)
+
+	_dialogue_ui = DIALOGUE_SCENE.instantiate() as DialogueUI
+	add_child(_dialogue_ui)
+	_dialogue_ui.finished.connect(_on_dialogue_finished)
+
 	_refresh_fighter_hud()
+	_refresh_run_buffs_label()
 
 
 func toggle_mode() -> void:
@@ -606,6 +765,7 @@ func _refresh_fighter_hud() -> void:
 	if _backdrop != null:
 		_backdrop.accent_color = td.accent
 	if _mode_btn != null:
+		_mode_btn.visible = (arena_mode == "free")
 		_mode_btn.text = "[M] %s" % ("1v1 Boss" if duel_mode else "3 Quái")
 	if _form_btn != null:
 		var forms_arr: Array = roster_forms[active_idx] if active_idx < roster_forms.size() else []
@@ -617,8 +777,10 @@ func _refresh_fighter_hud() -> void:
 	if _help_lbl != null:
 		var forms_arr2: Array = roster_forms[active_idx] if active_idx < roster_forms.size() else []
 		var f_hint := " | F: Form" if forms_arr2.size() > 1 else ""
-		_help_lbl.text = "WASD: 8 hướng | E: Nhảy | Space: Dash/Z-Vanish | H: Đỡ đòn | J: Combo | K: Hất tung | L/U/I/O & Q/Z/X/C (+Shift): Chiêu | P: Tụ lực%s | M: Đổi chế độ | TAB: Bấm đủ %d chiêu | [1-4]: Tướng" % [f_hint, td.moves.size()]
+		var tail_hint := " | M: Đổi chế độ | [1-4]: Tướng" if arena_mode == "free" else " | [ESC]: Về Sảnh"
+		_help_lbl.text = "WASD: 8 hướng | E: Nhảy | Space: Dash/Z-Vanish | H: Đỡ đòn | J: Combo | K: Hất tung | L/U/I/O & Q/Z/X/C (+Shift): Chiêu | P: Tụ lực | V: Hỗ trợ%s | TAB: %d chiêu%s" % [f_hint, td.moves.size(), tail_hint]
 	for i in _char_btns.size():
+		_char_btns[i].visible = (arena_mode == "free")
 		_char_btns[i].modulate = Color(1.15, 1.15, 1.15, 1.0) if i == active_idx else Color(0.75, 0.78, 0.85, 0.88)
 	if _form_tabs_box != null:
 		for ch in _form_tabs_box.get_children():
@@ -702,6 +864,8 @@ func _spawn_player() -> void:
 	player.move_started.connect(func(_mid: String, lbl: String) -> void:
 		_move_lbl.text = "Chiêu: %s" % lbl
 	)
+	if arena_mode != "free":
+		player.defeated.connect(_on_player_defeated)
 	_hp_bar.max_value = player.max_hp
 	_hp_bar.value = player.hp
 	_power_bar.max_value = player.max_power
@@ -718,6 +882,76 @@ func _spawn_wave(num: int) -> void:
 			e.queue_free()
 	enemies.clear()
 	active_boss = null
+
+	if arena_mode == "dungeon" and run_stage < 2:
+		duel_mode = false
+		_wave_lbl.text = "PHÒNG QUÁI %d/2" % (run_stage + 1)
+		if _boss_hud != null:
+			_boss_hud.visible = false
+		if has_node("/root/AudioManager"):
+			get_node("/root/AudioManager").set_music_state(AudioManager.MusicState.DUNGEON)
+		if is_instance_valid(player):
+			player.position = Vector2(-190, 95)
+			player.facing = 1.0
+		var m_spots := [Vector2(170, 95), Vector2(290, 20), Vector2(270, 175)]
+		var m_tints := [Color(0.84, 0.68, 0.94, 1.0), Color(0.95, 0.62, 0.72, 1.0), Color(0.64, 0.80, 0.98, 1.0)]
+		for i in m_spots.size():
+			var e := TimelineFighter25D.new()
+			e.position = m_spots[i]
+			e.ai_target = player
+			e.facing = -1.0
+			_actors.add_child(e)
+			var edata: TimelineData = roster_data[(active_idx + 1 + i + run_stage) % roster_data.size()]
+			e.setup(edata, self, true, m_tints[i], 420.0 + float(run_stage) * 140.0, false)
+			e.defeated.connect(_on_enemy_defeated)
+			enemies.append(e)
+		return
+
+	if arena_mode != "free" and run_stage == 2:
+		_clear_fx()
+		duel_mode = true
+		_wave_lbl.text = "BOSS RUSH" if arena_mode == "boss_rush" else "PHÒNG BOSS"
+		if is_instance_valid(player):
+			player.position = Vector2(-190, 95)
+			player.facing = 1.0
+			player.floor_vel = Vector2.ZERO
+			player.move_vel = Vector2.ZERO
+			player.move_vel_ticks = 0
+			player.kb_vel = Vector2.ZERO
+			player.current_move = ""
+			player.hurt_ticks = 0
+			player.force_anim(player.data.idle_anim)
+		var boss_slot := run_boss_idx if (run_boss_idx >= 0 and run_boss_idx < roster_data.size()) else ((active_idx + 1) % roster_data.size())
+		_boss_slot_active = boss_slot
+		var btd: TimelineData = roster_data[boss_slot]
+		var bhp := 1650.0 * (1.35 if run_diff == 2 else 1.0)
+		var b := TimelineFighter25D.new()
+		b.position = Vector2(190, 95)
+		b.ai_target = player
+		b.facing = -1.0
+		b.immortal = (run_diff == 0)
+		b.ai_speed_mult = 0.65 if run_diff == 0 else (1.3 if run_diff == 2 else 1.0)
+		_actors.add_child(b)
+		b.setup(btd, self, true, Color(0.95, 0.78, 0.85, 1.0), bhp, true)
+		b.defeated.connect(_on_enemy_defeated)
+		b.hp_changed.connect(_on_boss_hp_changed)
+		b.armor_changed.connect(_on_boss_armor_changed)
+		enemies.append(b)
+		active_boss = b
+		if has_node("/root/AudioManager"):
+			get_node("/root/AudioManager").set_music_state(AudioManager.MusicState.BOSS_P1)
+		if _boss_hud != null:
+			_boss_hud.visible = true
+			var diff_tag := " [LUYỆN TẬP]" if run_diff == 0 else (" [ÁC MỘNG]" if run_diff == 2 else "")
+			_boss_name_lbl.text = "BOSS: %s (%s)%s" % [btd.char_name.to_upper(), btd.universe.to_upper(), diff_tag]
+			_boss_phase_lbl.text = "PHASE 1"
+			_boss_phase_lbl.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35))
+			_on_boss_hp_changed(b.hp, b.max_hp)
+			_on_boss_armor_changed(b.armor, b.max_armor)
+		if not _intro_shown:
+			_intro_shown = true
+			_run_boss_intro(btd)
+		return
 
 	if duel_mode:
 		_wave_lbl.text = "BOSS %d" % _wave
@@ -773,16 +1007,16 @@ func _on_enemy_defeated(e: TimelineFighter25D) -> void:
 	if player != null and is_instance_valid(player):
 		player.gain_power(380.0)
 	if e.is_boss:
-		_ko_ticks = 95
-		_slowmo_ticks = 72
+		_ko_ticks = 85
+		_slowmo_ticks = 56
 		trigger_impact_frame(5)
 		trigger_flash(Color(1.0, 0.25, 0.3, 0.72), 14)
-		trigger_zoom(1.24, 72)
+		trigger_zoom(1.24, 56)
 		trigger_shake_dir(20.0, 26, Vector2(player.facing if is_instance_valid(player) else 1.0, -0.3))
 		if _ko_lbl != null:
 			_ko_lbl.visible = true
 			_ko_lbl.scale = Vector2(1.45, 1.45)
-		_wave_clear_cd = 110
+		_wave_clear_cd = 95
 	else:
 		_wave_clear_cd = 75
 
@@ -844,6 +1078,8 @@ func on_soft_land(f: TimelineFighter25D, speed: float = 260.0) -> void:
 
 
 func on_boss_phase2(b: TimelineFighter25D) -> void:
+	if arena_mode != "free" and has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").set_music_state(AudioManager.MusicState.BOSS_P2)
 	trigger_impact_frame(4)
 	trigger_flash(Color(1.0, 0.25, 0.22, 0.72), 12)
 	trigger_shake(16.0, 20)
@@ -913,7 +1149,22 @@ func get_move_input() -> Vector2:
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and not event.echo):
 		return
+	if _dialogue_ui != null and _dialogue_ui._active:
+		return
 	var k: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+	if _result_active:
+		if event.pressed:
+			if k == KEY_ENTER or k == KEY_KP_ENTER:
+				_retry_run()
+			elif k == KEY_ESCAPE:
+				_return_to_hub()
+		return
+	if _orb_active:
+		return
+	if _intro_active:
+		if event.pressed and k == KEY_ESCAPE:
+			_return_to_hub()
+		return
 	if k == KEY_P and player != null:
 		player.set_charge_hold(event.pressed)
 		if event.pressed: player.queue_move("charge")
@@ -926,20 +1177,27 @@ func _input(event: InputEvent) -> void:
 	var shift := Input.is_key_pressed(KEY_SHIFT)
 	match k:
 		KEY_ESCAPE:
-			get_tree().call_deferred("change_scene_to_file", "res://scenes/MultiverseHub.tscn")
+			_return_to_hub()
 		KEY_TAB: toggle_movelist()
-		KEY_M: toggle_mode()
+		KEY_M:
+			if arena_mode == "free": toggle_mode()
 		KEY_F: cycle_form()
-		KEY_1: switch_fighter(0)
-		KEY_2: switch_fighter(1)
-		KEY_3: switch_fighter(2)
-		KEY_4: switch_fighter(3)
+		KEY_V: _summon_assist()
+		KEY_1:
+			if arena_mode == "free": switch_fighter(0)
+		KEY_2:
+			if arena_mode == "free": switch_fighter(1)
+		KEY_3:
+			if arena_mode == "free": switch_fighter(2)
+		KEY_4:
+			if arena_mode == "free": switch_fighter(3)
 		KEY_R:
-			_clear_fx()
-			_combo = 0
-			_combo_lbl.visible = false
-			_spawn_player()
-			_spawn_wave(1)
+			if arena_mode == "free":
+				_clear_fx()
+				_combo = 0
+				_combo_lbl.visible = false
+				_spawn_player()
+				_spawn_wave(1)
 		KEY_E: player.jump()
 		KEY_SPACE: player.queue_move("dash")
 		KEY_J: player.queue_move("combo_auto")
@@ -957,6 +1215,9 @@ func _clear_fx() -> void:
 	for v in vfxs:
 		if is_instance_valid(v): v.queue_free()
 	vfxs.clear()
+	for a in _assists:
+		if is_instance_valid(a): a.queue_free()
+	_assists.clear()
 	_superpause_ticks = 0
 	_bg_dim_ticks = 0
 	_flash_ticks = 0
@@ -1053,6 +1314,8 @@ func spawn_damage_number(world_pos: Vector2, dmg: float, col: Color = Color(1.0,
 func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing: float, attacker_data: TimelineData = null) -> bool:
 	var src_td := attacker_data if attacker_data != null else td
 	var dmg := float(cfg.get("dmg", 25.0))
+	if arena_mode != "free" and target.is_enemy and has_node("/root/GameManager"):
+		dmg *= float(get_node("/root/GameManager").damage_multiplier)
 	var ok := target.take_hit(
 		dmg, attacker_facing,
 		float(cfg.get("kb_x", 160.0)), float(cfg.get("launch_y", 0.0)),
@@ -1103,6 +1366,7 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 		return true
 
 	_combo += 1
+	_run_max_combo = maxi(_run_max_combo, _combo)
 	_combo_timer = 2.2
 	_combo_lbl.visible = true
 	_combo_lbl.text = "%d HIT" % _combo
@@ -1117,6 +1381,8 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 	if sh > 0.0 or dmg >= 80.0:
 		trigger_shake_dir(maxf(sh, 10.0 if dmg >= 80.0 else sh), sh_ticks, blow_dir)
 	var pg := float(cfg.get("pgain", 0.0))
+	if arena_mode != "free" and has_node("/root/GameManager"):
+		pg *= float(get_node("/root/GameManager").energy_gain_multiplier)
 	if pg > 0.0 and player != null:
 		player.gain_power(pg)
 	var d_col := Color(1.0, 0.78, 0.22) if bool(res.get("armor_hit", false)) else (Color(0.95, 0.45, 1.0) if dmg >= 60 else Color(1.0, 0.92, 0.38))
@@ -1242,6 +1508,7 @@ func try_z_vanish(fighter: TimelineFighter25D) -> bool:
 				fighter.invuln_ticks = 30
 				fighter.afterimage_ticks = 22
 				fighter.gain_power(250.0)
+				_run_vanishes += 1
 				_slowmo_ticks = 18
 				trigger_impact_frame(2)
 				trigger_flash(Color(0.85, 0.96, 1.0, 0.65), 8)
@@ -1572,6 +1839,39 @@ func step_60hz(dt: float) -> void:
 	if player == null or td == null:
 		return
 
+	if _result_active or _orb_active:
+		return
+
+	if _intro_active:
+		if _vs_ticks > 0:
+			_vs_ticks -= 1
+			if _vs_lbl != null:
+				_vs_lbl.scale = _vs_lbl.scale.lerp(Vector2.ONE, 0.22)
+			if _vs_ticks == 0:
+				if _vs_overlay != null:
+					_vs_overlay.visible = false
+				_intro_active = false
+		return
+
+	if arena_mode != "free":
+		_run_time += dt
+
+	if _assist_cd > 0.0:
+		_assist_cd = maxf(0.0, _assist_cd - dt)
+	if _assist_lbl != null:
+		if _assist_cd <= 0.0:
+			_assist_lbl.text = "[V] Hỗ trợ: SẴN SÀNG"
+			_assist_lbl.add_theme_color_override("font_color", Color(0.55, 0.96, 1.0))
+		else:
+			_assist_lbl.text = "[V] Hỗ trợ: %.1fs" % _assist_cd
+			_assist_lbl.add_theme_color_override("font_color", Color(0.76, 0.80, 0.88))
+
+	if _pending_result_ticks > 0:
+		_pending_result_ticks -= 1
+		if _pending_result_ticks == 0:
+			_show_result_panel(_pending_result_win)
+			return
+
 	if _slowmo_ticks > 0:
 		_slowmo_ticks -= 1
 		_slowmo_div = (_slowmo_div + 1) % (4 if _ko_ticks > 0 else 3)
@@ -1585,6 +1885,12 @@ func step_60hz(dt: float) -> void:
 			_superpause_owner.step_tick(dt, Vector2.ZERO)
 	else:
 		player.step_tick(dt, inp)
+		for i in range(_assists.size() - 1, -1, -1):
+			var a = _assists[i]
+			if not is_instance_valid(a) or a.dead:
+				_assists.remove_at(i)
+			else:
+				a.step_tick(dt, Vector2.ZERO)
 		for i in range(enemies.size() - 1, -1, -1):
 			var e = enemies[i]
 			if not is_instance_valid(e) or e.dead:
@@ -1600,12 +1906,17 @@ func step_60hz(dt: float) -> void:
 		else:
 			v.step_tick(dt)
 
-	if enemies.is_empty():
+	if enemies.is_empty() and _pending_result_ticks <= 0 and not _result_active:
 		if _wave_clear_cd > 0:
 			_wave_clear_cd -= 1
 			if _wave_clear_cd == 0:
-				_spawn_wave(_wave + 1)
-				flash_hint("%s %d!" % ["BOSS" if duel_mode else "ĐỢT", _wave])
+				if arena_mode == "free":
+					_spawn_wave(_wave + 1)
+					flash_hint("%s %d!" % ["BOSS" if duel_mode else "ĐỢT", _wave])
+				elif arena_mode == "dungeon" and run_stage < 2:
+					_open_orb_picker()
+				else:
+					_show_result_panel(true)
 		else:
 			_wave_clear_cd = 70
 
@@ -1699,3 +2010,214 @@ func step_60hz(dt: float) -> void:
 	else:
 		_cam.offset = Vector2.ZERO
 	_screen_fx.global_position = _cam.position
+
+
+func _get_portrait_tex(src_td: TimelineData) -> Texture2D:
+	if src_td == null:
+		return null
+	for k in ["9000,5", "9000,2", "9000,3", "9000,6", "9000,1", "9000,0"]:
+		if src_td.sprites.has(k):
+			var tex := src_td.get_texture(k)
+			if tex != null:
+				var tw := tex.get_width()
+				var th := tex.get_height()
+				if th > 0 and float(tw) / float(th) > 2.1:
+					var at := AtlasTexture.new()
+					at.atlas = tex
+					var cw := minf(float(tw), float(th) * 1.75)
+					at.region = Rect2((float(tw) - cw) * 0.52, 0.0, cw, float(th))
+					return at
+				return tex
+	return null
+
+
+func _run_boss_intro(btd: TimelineData) -> void:
+	if _dialogue_ui == null:
+		return
+	_intro_active = true
+	var p_tex := _get_portrait_tex(td)
+	var b_tex := _get_portrait_tex(btd)
+	if _dialogue_ui.left_portrait != null and p_tex != null:
+		_dialogue_ui.left_portrait.texture = p_tex
+	if _dialogue_ui.right_portrait != null and b_tex != null:
+		_dialogue_ui.right_portrait.texture = b_tex
+	var lines: Array[Dictionary] = [
+		{
+			"speaker_name": td.char_name.to_upper(),
+			"universe_tag": td.universe.to_upper(),
+			"portrait_texture": p_tex,
+			"side": "left",
+			"text_line": "Không ngờ lại đụng độ %s tại Khe Nứt Đa Vũ Trụ!" % btd.char_name,
+		},
+		{
+			"speaker_name": btd.char_name.to_upper(),
+			"universe_tag": btd.universe.to_upper(),
+			"portrait_texture": b_tex,
+			"side": "right",
+			"text_line": "Tới đây đi! Hãy xem ai mới là kẻ mạnh nhất! [SPACE: Tiếp | ESC: Bỏ qua]",
+		},
+	]
+	_dialogue_ui.play_dialogue(lines)
+
+
+func _on_dialogue_finished() -> void:
+	if _vs_overlay != null and _vs_lbl != null and is_instance_valid(active_boss):
+		_vs_lbl.text = "%s   VS   %s" % [td.char_name.to_upper(), active_boss.data.char_name.to_upper()]
+		_vs_lbl.pivot_offset = _vs_lbl.size * 0.5
+		_vs_lbl.scale = Vector2(1.32, 1.32)
+		_vs_overlay.visible = true
+		_vs_ticks = 64
+		trigger_flash(Color(1.0, 0.9, 0.5, 0.22), 6)
+		trigger_shake(8.0, 10)
+	else:
+		_intro_active = false
+
+
+func _open_orb_picker() -> void:
+	if _orb_picker == null or not has_node("/root/GameManager"):
+		run_stage += 1
+		_spawn_wave(run_stage + 1)
+		return
+	_orb_active = true
+	var gm := get_node("/root/GameManager")
+	var orbs: Array[SoulOrbData] = gm.get_random_orbs(3)
+	_orb_picker.show_choices(orbs)
+
+
+func _on_orb_picked(orb: SoulOrbData) -> void:
+	_orb_active = false
+	if _orb_picker != null:
+		_orb_picker.visible = false
+	get_tree().paused = false
+	if has_node("/root/GameManager"):
+		var gm := get_node("/root/GameManager")
+		gm.apply_soul_orb(orb, null)
+		if float(gm.pending_heal_percent) > 0.0 and is_instance_valid(player):
+			var heal_pct: float = float(gm.pending_heal_percent)
+			player.hp = minf(player.max_hp, player.hp + player.max_hp * heal_pct)
+			player.hp_changed.emit(player.hp, player.max_hp)
+			gm.pending_heal_percent = 0.0
+			spawn_callout(player.global_position + Vector2(0, -110), "+%d%% MÁU!" % int(round(heal_pct * 100.0)), Color(0.35, 1.0, 0.5))
+	_refresh_run_buffs_label()
+	run_stage += 1
+	_spawn_wave(run_stage + 1)
+	if run_stage < 2:
+		flash_hint("PHÒNG QUÁI %d/2 — %s!" % [run_stage + 1, orb.title.to_upper()])
+
+
+func _refresh_run_buffs_label() -> void:
+	if _run_buffs_lbl == null:
+		return
+	if arena_mode != "dungeon" or not has_node("/root/GameManager"):
+		_run_buffs_lbl.visible = false
+		return
+	var gm := get_node("/root/GameManager")
+	var parts: Array[String] = []
+	if float(gm.damage_multiplier) > 1.01:
+		parts.append("DMG +%.0f%%" % ((float(gm.damage_multiplier) - 1.0) * 100.0))
+	if float(gm.energy_gain_multiplier) > 1.01:
+		parts.append("Năng lượng +%.0f%%" % ((float(gm.energy_gain_multiplier) - 1.0) * 100.0))
+	if float(gm.attack_speed_multiplier) > 1.01:
+		parts.append("Tốc đánh +%.0f%%" % ((float(gm.attack_speed_multiplier) - 1.0) * 100.0))
+	_run_buffs_lbl.visible = not parts.is_empty()
+	_run_buffs_lbl.text = "Ngọc Hồn: " + " | ".join(parts)
+
+
+func _on_player_defeated(_f: TimelineFighter25D) -> void:
+	if arena_mode == "free" or _result_active or _pending_result_ticks > 0:
+		return
+	_slowmo_ticks = 48
+	trigger_impact_frame(4)
+	trigger_flash(Color(1.0, 0.15, 0.18, 0.65), 14)
+	_pending_result_win = false
+	_pending_result_ticks = 58
+
+
+func _compute_rank() -> String:
+	var hp_pct := (player.hp / maxf(1.0, player.max_hp)) if is_instance_valid(player) else 0.0
+	var score := 0
+	if _run_time <= 45.0: score += 2
+	elif _run_time <= 85.0: score += 1
+	if _run_max_combo >= 12: score += 2
+	elif _run_max_combo >= 6: score += 1
+	if _run_vanishes >= 2: score += 1
+	if hp_pct >= 0.70: score += 2
+	elif hp_pct >= 0.40: score += 1
+	if score >= 5: return "S"
+	if score >= 3: return "A"
+	if score >= 2: return "B"
+	return "C"
+
+
+func _show_result_panel(victory: bool) -> void:
+	if _result_active or _result_panel == null:
+		return
+	_result_active = true
+	_slowmo_ticks = 0
+	_ko_ticks = 0
+	if _ko_lbl != null:
+		_ko_lbl.visible = false
+	_result_panel.visible = true
+	var hp_pct := int(round((player.hp / maxf(1.0, player.max_hp)) * 100.0)) if is_instance_valid(player) else 0
+	if victory:
+		var rank := _compute_rank()
+		var base_ess := 120 if rank == "S" else (90 if rank == "A" else (70 if rank == "B" else 50))
+		var essence := int(round(float(base_ess) * (1.5 if run_diff == 2 else 1.0)))
+		var slot := clampi(_boss_slot_active, 0, CANONICAL_NAMES.size() - 1)
+		var boss_save_name: String = CANONICAL_NAMES[slot]
+		if has_node("/root/SaveManager") and run_diff != 0:
+			get_node("/root/SaveManager").record_boss_defeat(boss_save_name, rank, essence)
+		_result_title_lbl.text = "CHIẾN THẮNG!  HẠNG %s" % rank
+		_result_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.25))
+		_result_info_lbl.text = "Hạ gục: %s\nThời gian: %.1fs   |   Combo cao nhất: %d HIT\nZ-Vanish: %d   |   Máu còn lại: %d%%\nTinh Hoa nhận được: +%d" % [
+			boss_save_name, _run_time, _run_max_combo, _run_vanishes, hp_pct, (essence if run_diff != 0 else 0)
+		]
+	else:
+		_result_title_lbl.text = "THẤT BẠI"
+		_result_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.28, 0.3))
+		var stage_txt := ("Phòng Quái %d/2" % (run_stage + 1)) if (arena_mode == "dungeon" and run_stage < 2) else "Phòng Boss"
+		_result_info_lbl.text = "Dừng chân tại: %s\nThời gian: %.1fs   |   Combo cao nhất: %d HIT\nZ-Vanish: %d" % [
+			stage_txt, _run_time, _run_max_combo, _run_vanishes
+		]
+
+
+func _summon_assist() -> void:
+	if _assist_cd > 0.0 or _intro_active or _result_active or _orb_active or player == null or not is_instance_valid(player) or player.dead:
+		return
+	var ally_slot := (active_idx + 1) % roster_data.size()
+	var atd: TimelineData = roster_data[ally_slot]
+	if atd == null:
+		return
+	var ally := TimelineFighter25D.new()
+	ally.is_assist = true
+	ally._assist_life = 72
+	ally.position = clamp_floor_pos(player.global_position + Vector2(-player.facing * 52.0, -24.0))
+	var target_pos := get_nearest_enemy_pos(player)
+	ally.facing = 1.0 if target_pos.x >= ally.position.x else -1.0
+	_actors.add_child(ally)
+	ally.setup(atd, self, false, Color(0.84, 0.96, 1.0, 1.0))
+	var sig_mv := ""
+	for cand in [str(atd.bindings.get("L", "")), str(atd.bindings.get("U", "")), "combo3", "combo1"]:
+		if not cand.is_empty() and atd.moves.has(cand):
+			sig_mv = cand
+			break
+	if not sig_mv.is_empty():
+		ally.start_move(sig_mv)
+	_assists.append(ally)
+	_assist_cd = ASSIST_COOLDOWN
+	trigger_flash(Color(0.45, 0.88, 1.0, 0.28), 6)
+	spawn_callout(ally.global_position + Vector2(0, -110), "HỖ TRỢ: %s!" % atd.char_name.to_upper(), Color(0.45, 0.92, 1.0))
+
+
+func _retry_run() -> void:
+	if has_node("/root/GameManager"):
+		get_node("/root/GameManager").start_unified_run(arena_mode, run_boss_idx, run_diff)
+	get_tree().paused = false
+	get_tree().call_deferred("reload_current_scene")
+
+
+func _return_to_hub() -> void:
+	if has_node("/root/GameManager"):
+		get_node("/root/GameManager").arena_mode = "free"
+	get_tree().paused = false
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/MultiverseHub.tscn")

@@ -8,6 +8,10 @@ const LUFFY_DATA_PATH := "res://data/characters/luffy_g5.tres"
 
 var selected_universe: CharacterData.UniverseId = CharacterData.UniverseId.ONE_PIECE
 var selected_character_data: CharacterData = null
+var selected_roster_idx: int = 3  # 0=Gojo, 1=Boruto, 2=Yuno, 3=Luffy (matches Gojo25DArena ROSTER)
+var selected_form_idx: int = 0
+var arena_mode: String = "free"   # "free" | "dungeon" | "boss_rush"
+var boss_rush_roster_idx: int = -1
 var active_buffs: Array[SoulOrbData] = []
 var current_room_index: int = 0
 var total_rooms: int = 3 # Room 1 -> Room 2 -> Boss Room
@@ -75,12 +79,43 @@ func _init_soul_orbs() -> void:
 		all_soul_orbs.append(orb)
 
 
+func roster_idx_for(data: CharacterData) -> int:
+	if data == null:
+		return 0
+	var nm := data.character_name.to_lower()
+	if "gojo" in nm: return 0
+	if "boruto" in nm: return 1
+	if "yuno" in nm: return 2
+	if "luffy" in nm: return 3
+	match data.universe_id:
+		CharacterData.UniverseId.JUJUTSU_KAISEN: return 0
+		CharacterData.UniverseId.BORUTO: return 1
+		CharacterData.UniverseId.BLACK_CLOVER: return 2
+		CharacterData.UniverseId.ONE_PIECE: return 3
+	return 0
+
+
 func select_character(data: CharacterData) -> void:
 	if data == null:
 		return
 	selected_character_data = data
 	selected_universe = data.universe_id
+	selected_roster_idx = roster_idx_for(data)
+	selected_form_idx = 0
 	character_changed.emit(data)
+
+
+func start_unified_run(mode: String, boss_idx: int = -1, difficulty: int = 1) -> void:
+	ensure_characters_loaded()
+	active_buffs.clear()
+	pending_heal_percent = 0.0
+	_recompute_modifiers()
+	arena_mode = mode
+	is_boss_rush_mode = (mode == "boss_rush")
+	boss_rush_roster_idx = boss_idx
+	boss_rush_difficulty = difficulty
+	current_room_index = 2 if mode == "boss_rush" else 0
+	buffs_changed.emit()
 
 
 func get_characters_for_universe(u: CharacterData.UniverseId) -> Array[CharacterData]:

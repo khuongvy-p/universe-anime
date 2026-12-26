@@ -16,7 +16,12 @@ var data: TimelineData = null
 var arena = null
 var is_enemy: bool = false
 var is_boss: bool = false
+var is_assist: bool = false
+var immortal: bool = false
+var ai_speed_mult: float = 1.0
 var boss_phase: int = 1
+var _assist_life: int = 0
+var _atk_spd_acc: float = 0.0
 var fighter_name: String = ""
 var facing: float = 1.0
 var hp: float = 1200.0
@@ -335,6 +340,33 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	if dead:
 		return
 
+	if is_assist:
+		_assist_life -= 1
+		if _assist_life <= 0:
+			dead = true
+			var tw := create_tween()
+			tw.tween_property(self, "modulate:a", 0.0, 0.25)
+			tw.tween_callback(queue_free)
+			return
+		squash_scale = squash_scale.lerp(Vector2.ONE, 0.24)
+		if afterimage_ticks > 0:
+			afterimage_ticks -= 1
+			if (afterimage_ticks % 2) == 0:
+				_spawn_afterimage()
+		if not current_move.is_empty():
+			_process_move_tick()
+		var a_vel := floor_vel
+		if move_vel_ticks > 0:
+			move_vel_ticks -= 1
+			a_vel = move_vel
+			if move_vel_ticks == 0:
+				move_vel = Vector2.ZERO
+		global_position += a_vel * dt
+		_clamp_to_arena()
+		_update_visual_pos()
+		_step_anim()
+		return
+
 	# Recover squash & stretch smoothly
 	squash_scale = squash_scale.lerp(Vector2.ONE, 0.24)
 
@@ -512,6 +544,13 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 			is_guarding = false
 			_try_consume_buffer()
 			_process_move_tick()
+			if arena != null and arena.arena_mode != "free" and has_node("/root/GameManager"):
+				var aspd: float = float(get_node("/root/GameManager").attack_speed_multiplier)
+				if aspd > 1.0 and not current_move.is_empty():
+					_atk_spd_acc += aspd - 1.0
+					if _atk_spd_acc >= 1.0:
+						_atk_spd_acc -= 1.0
+						_process_move_tick()
 			if _charge_hold and current_move == "charge" and move_tick >= move_duration - 2:
 				move_tick = 2
 				_fired_events.clear()
@@ -576,7 +615,7 @@ func _step_boss_ai(dt: float) -> void:
 	var diff: Vector2 = ai_target.global_position - global_position
 	var adx := absf(diff.x)
 	var adz := absf(diff.y)
-	var spd := 1.25 if boss_phase >= 2 else 1.0
+	var spd := (1.25 if boss_phase >= 2 else 1.0) * ai_speed_mult
 	ai_cd -= dt * spd
 	ai_ult_cd -= dt * spd
 
@@ -891,6 +930,10 @@ func take_hit(dmg: float, attacker_facing: float, kb_x: float, launch_y: float, 
 	last_hit_result["hit"] = true
 
 	hp = maxf(0.0, hp - final_dmg)
+	if immortal and hp <= maxf(1.0, max_hp * 0.05):
+		hp = max_hp
+		if arena != null and arena.has_method("spawn_callout"):
+			arena.spawn_callout(global_position + Vector2(0, -height - 16.0), "LUYỆN TẬP: HỒI MÁU", Color(0.45, 0.95, 1.0))
 	hp_changed.emit(hp, max_hp)
 	if _enemy_hp_fill != null:
 		_enemy_hp_fill.size.x = 60.0 * clampf(hp / maxf(1.0, max_hp), 0.0, 1.0)

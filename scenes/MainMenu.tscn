@@ -75,7 +75,7 @@ text = "TIẾP TỤC (SẢNH ĐA VŨ TRỤ)"
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.92, 1, 1)
-text = "★ MUGEN ARENA — GOJO SATORU ★"
+text = "★ ĐẤU TRƯỜNG TỰ DO (4 TƯỚNG / 8 FORM) ★"
 
 [node name="FullscreenBtn" type="Button" parent="Center/VBox"]
 custom_minimum_size = Vector2(0, 38)

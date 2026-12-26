@@ -18,7 +18,8 @@ func _ready() -> void:
 	)
 	if gojo_btn != null:
 		gojo_btn.pressed.connect(func() -> void:
-			get_tree().change_scene_to_file("res://scenes/MugenGojoArena.tscn")
+			GameManager.start_unified_run("free")
+			get_tree().change_scene_to_file("res://scenes/Gojo25DArena.tscn")
 		)
 	fs_btn.pressed.connect(func() -> void:
 		var m := DisplayServer.window_get_mode()

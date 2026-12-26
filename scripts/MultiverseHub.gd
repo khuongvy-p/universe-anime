@@ -30,8 +30,8 @@ func _ready() -> void:
 	]
 	battle_portal.body_entered.connect(func(b: Node2D) -> void:
 		if b is LuffyPlayer:
-			GameManager.start_new_run(false)
-			get_tree().call_deferred("change_scene_to_file", "res://scenes/DungeonRoom.tscn")
+			GameManager.start_unified_run("dungeon")
+			get_tree().call_deferred("change_scene_to_file", "res://scenes/Gojo25DArena.tscn")
 	)
 	boss_rush_portal.body_entered.connect(func(b: Node2D) -> void:
 		if b is LuffyPlayer:
@@ -39,11 +39,12 @@ func _ready() -> void:
 	)
 	training_portal.body_entered.connect(func(b: Node2D) -> void:
 		if b is LuffyPlayer:
-			get_tree().call_deferred("change_scene_to_file", "res://scenes/MugenGojoArena.tscn")
+			GameManager.start_unified_run("free")
+			get_tree().call_deferred("change_scene_to_file", "res://scenes/Gojo25DArena.tscn")
 	)
 	boss_rush_ui.start_boss_rush.connect(func(boss_data: CharacterData, diff: int) -> void:
-		GameManager.start_new_run(true, boss_data, diff)
-		get_tree().call_deferred("change_scene_to_file", "res://scenes/DungeonRoom.tscn")
+		GameManager.start_unified_run("boss_rush", GameManager.roster_idx_for(boss_data), diff)
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/Gojo25DArena.tscn")
 	)
 	_refresh_active_label()
 	GameManager.character_changed.connect(func(_d: CharacterData) -> void:
