@@ -6,9 +6,9 @@ enum MusicState { NONE, HUB, DUNGEON, BOSS_P1, BOSS_P2 }
 
 const BGM_PATHS := {
 	MusicState.HUB: "res://assets/audio/bgm/bgm_hub.wav",
-	MusicState.DUNGEON: "res://assets/audio/bgm/bgm_dungeon.wav",
-	MusicState.BOSS_P1: "res://assets/audio/bgm/bgm_boss_p1.wav",
-	MusicState.BOSS_P2: "res://assets/audio/bgm/bgm_boss_p2.wav",
+	MusicState.DUNGEON: "res://assets/audio/bgm/bgm_combat_drill.wav",
+	MusicState.BOSS_P1: "res://assets/audio/bgm/bgm_combat_drill.wav",
+	MusicState.BOSS_P2: "res://assets/audio/bgm/bgm_combat_drill.wav",
 }
 
 const ANNOUNCER_PATHS := {
@@ -103,19 +103,25 @@ func set_music_state(new_state: MusicState, stream: AudioStream = null) -> void:
 			_fade_tween.tween_property(_bgm_player, "volume_db", -40.0, 0.8)
 			_fade_tween.tween_callback(_bgm_player.stop)
 		return
-	var target_db := -11.5 if new_state == MusicState.HUB else (-9.5 if new_state == MusicState.DUNGEON else -8.5)
+	var target_db := -11.5 if new_state == MusicState.HUB else (-10.0 if new_state == MusicState.DUNGEON else (-8.5 if new_state == MusicState.BOSS_P1 else -7.0))
+	var target_pitch := 1.0 if new_state != MusicState.BOSS_P2 else 1.05
 	_base_bgm_db = target_db
 	_fade_tween = create_tween()
 	if _bgm_player.playing:
 		_fade_tween.tween_property(_bgm_player, "volume_db", -40.0, 0.4)
 		_fade_tween.tween_callback(func() -> void:
-			_bgm_player.stream = target_stream
-			_bgm_player.play()
+			if _bgm_player.stream != target_stream:
+				_bgm_player.stream = target_stream
+				_bgm_player.play()
+			elif not _bgm_player.playing:
+				_bgm_player.play()
+			_bgm_player.pitch_scale = target_pitch
 			_bgm_player.stream_paused = bgm_muted
 		)
 	else:
 		_bgm_player.stream = target_stream
 		_bgm_player.volume_db = -40.0
+		_bgm_player.pitch_scale = target_pitch
 		_bgm_player.play()
 		_bgm_player.stream_paused = bgm_muted
 	_fade_tween.tween_property(_bgm_player, "volume_db", target_db, 0.4)

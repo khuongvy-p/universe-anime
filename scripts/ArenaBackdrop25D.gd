@@ -162,6 +162,27 @@ func set_universe_theme(slug: String) -> void:
 			_floor_fill = Color(0.09, 0.04, 0.06, 0.76)
 			p_dir = Vector2(0.15, -1.0)
 			p_vel = Vector2(22.0, 56.0)
+		"asura":
+			tex = _get_bg(true)
+			_sky_tint = Color(0.84, 0.26, 0.38, 1.0)
+			acc = Color(1.0, 0.32, 0.52, 0.94)
+			_floor_fill = Color(0.09, 0.03, 0.07, 0.80)
+			p_dir = Vector2(0.0, -1.0)
+			p_vel = Vector2(26.0, 64.0)
+		"dahana":
+			tex = _get_bg(true)
+			_sky_tint = Color(1.0, 0.56, 0.26, 1.0)
+			acc = Color(1.0, 0.50, 0.18, 0.94)
+			_floor_fill = Color(0.11, 0.04, 0.03, 0.78)
+			p_dir = Vector2(0.25, -1.0)
+			p_vel = Vector2(30.0, 68.0)
+		"muno":
+			tex = _get_bg(false)
+			_sky_tint = Color(0.32, 0.52, 0.92, 1.0)
+			acc = Color(0.24, 0.78, 1.0, 0.92)
+			_floor_fill = Color(0.02, 0.05, 0.11, 0.82)
+			p_dir = Vector2(-0.15, -1.0)
+			p_vel = Vector2(18.0, 48.0)
 		_:
 			tex = sky_texture
 			_sky_tint = Color.WHITE

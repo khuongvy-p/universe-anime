@@ -3,6 +3,7 @@ class_name BossRushUI
 ## Boss Rush selector connected to BossRushPortal in MultiverseHub.
 
 signal start_boss_rush(boss_data: CharacterData, difficulty: int)
+signal start_otherworld_boss(extra_idx: int, difficulty: int)
 
 @onready var boss_list: VBoxContainer = $Panel/VBox/BossList
 @onready var diff_option: OptionButton = $Panel/VBox/DiffRow/DiffOption
@@ -37,4 +38,26 @@ func open_selector() -> void:
 			start_boss_rush.emit(cd, diff_option.get_selected_id())
 		)
 		boss_list.add_child(btn)
+	var sep := HSeparator.new()
+	boss_list.add_child(sep)
+	var ow_hdr := Label.new()
+	ow_hdr.text = "— BOSS OTHERWORLD LEGENDS —"
+	ow_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ow_hdr.add_theme_font_size_override("font_size", 12)
+	ow_hdr.add_theme_color_override("font_color", Color(1.0, 0.72, 0.34))
+	boss_list.add_child(ow_hdr)
+	for entry in [
+		[4, "Asura — Tu La Giới (2 Phase)", Color(1.0, 0.38, 0.56)],
+		[5, "Dahana-Gharo — Hỏa Vũ", Color(1.0, 0.62, 0.24)],
+		[6, "Muno Wonda — Thủy Quái Abyss", Color(0.38, 0.84, 1.0)],
+	]:
+		var obtn := Button.new()
+		var eidx: int = int(entry[0])
+		obtn.text = str(entry[1])
+		obtn.add_theme_color_override("font_color", entry[2])
+		obtn.pressed.connect(func() -> void:
+			visible = false
+			start_otherworld_boss.emit(eidx, diff_option.get_selected_id())
+		)
+		boss_list.add_child(obtn)
 

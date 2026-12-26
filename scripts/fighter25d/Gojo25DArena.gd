@@ -10,9 +10,15 @@ const ORB_PICKER_SCENE := preload("res://scenes/SoulOrbPickerUI.tscn")
 const DIALOGUE_SCENE := preload("res://scenes/DialogueUI.tscn")
 const ARENA_PROPS_SCRIPT := preload("res://scripts/fighter25d/ArenaProps.gd")
 const ARENA_TELEGRAPH_SCRIPT := preload("res://scripts/fighter25d/ArenaZTelegraph.gd")
+const ENEMY_HAZARDS_SCRIPT := preload("res://scripts/fighter25d/EnemyHazards.gd")
 const FLOOR_RECT := Rect2(-520, -60, 1040, 290)
 const FLOOR_RECT_DUNGEON := Rect2(-520, -60, 2120, 290)
-const CANONICAL_NAMES := ["Gojo Satoru", "Boruto Uzumaki", "Yuno Royal Knight", "Luffy Gear 5"]
+const CANONICAL_NAMES := ["Gojo Satoru", "Boruto Uzumaki", "Yuno Royal Knight", "Luffy Gear 5", "Asura — Tu La Giới", "Dahana-Gharo — Hỏa Vũ", "Muno Wonda — Thủy Quái"]
+const EXTRA_BOSS_DEFS := [
+	{"slug": "asura", "path": "res://data/timelines/asura_timeline.json", "hp": 1850.0},
+	{"slug": "dahana", "path": "res://data/timelines/dahana_timeline.json", "hp": 1550.0},
+	{"slug": "muno", "path": "res://data/timelines/muno_timeline.json", "hp": 1480.0},
+]
 const ASSIST_COOLDOWN := 10.0
 
 const ROSTER := [
@@ -77,6 +83,8 @@ var vfxs: Array = []
 var _actors: Node2D = null
 var _props_layer = null
 var _telegraph_layer = null
+var _hazards_layer = null
+var _extra_boss_cache: Dictionary = {}
 var _screen_fx: Node2D = null
 var _zone_min_x: float = -520.0
 var _zone_max_x: float = 520.0
@@ -314,6 +322,10 @@ func _ready() -> void:
 	_telegraph_layer = ARENA_TELEGRAPH_SCRIPT.new()
 	_telegraph_layer.arena = self
 	add_child(_telegraph_layer)
+
+	_hazards_layer = ENEMY_HAZARDS_SCRIPT.new()
+	_hazards_layer.arena = self
+	add_child(_hazards_layer)
 
 	_screen_fx = Node2D.new()
 	_screen_fx.z_index = 40
@@ -1167,6 +1179,8 @@ func _spawn_wave(num: int) -> void:
 		_backdrop.set_phase2_mood(false)
 
 	if arena_mode == "dungeon" and run_stage < 2:
+		if _hazards_layer != null:
+			_hazards_layer.clear_all()
 		if run_stage >= 1:
 			for v in vfxs:
 				if is_instance_valid(v):
@@ -1208,10 +1222,26 @@ func _spawn_wave(num: int) -> void:
 			e.setup(edata, self, true, m_tints[i], m_hp, false)
 			e.defeated.connect(_on_enemy_defeated)
 			enemies.append(e)
+		# Spawn iconic Otherworld Legends elite mini-boss in each Dungeon room!
+		var elite_slug := "muno" if run_stage == 0 else "dahana"
+		var el_td := _get_extra_boss_td(elite_slug)
+		if el_td != null:
+			var el := TimelineFighter25D.new()
+			el.position = Vector2(390.0 + z_off, 138.0)
+			el.ai_target = player
+			el.facing = -1.0
+			el.enemy_kit = elite_slug
+			_actors.add_child(el)
+			var el_hp := 520.0 if run_stage == 0 else 660.0
+			el.setup(el_td, self, true, Color.WHITE, el_hp, false)
+			el.defeated.connect(_on_enemy_defeated)
+			enemies.append(el)
 		return
 
 	if arena_mode != "free" and run_stage == 2:
 		_clear_fx()
+		if _hazards_layer != null:
+			_hazards_layer.clear_all()
 		duel_mode = true
 		var z_off_b := 1080.0 if arena_mode == "dungeon" else 0.0
 		_zone_min_x = (-520.0 + z_off_b) if arena_mode == "dungeon" else FLOOR_RECT.position.x
@@ -1233,18 +1263,34 @@ func _spawn_wave(num: int) -> void:
 			player.current_move = ""
 			player.hurt_ticks = 0
 			player.force_anim(player.data.idle_anim)
-		var boss_slot := run_boss_idx if (run_boss_idx >= 0 and run_boss_idx < roster_data.size()) else ((active_idx + 1) % roster_data.size())
+		# Dungeon default boss = Asura (2-Phase Shadow Asura)! Boss Rush 4..6 = Asura/Dahana/Muno!
+		var boss_slot := run_boss_idx
+		if boss_slot < 0:
+			boss_slot = 4 if arena_mode == "dungeon" else ((active_idx + 1) % roster_data.size())
 		_boss_slot_active = boss_slot
-		var btd: TimelineData = roster_data[boss_slot]
-		var bhp := 1650.0 * (1.35 if run_diff == 2 else 1.0)
+		var btd: TimelineData = null
+		var bhp := 1650.0
+		var b_kit := ""
+		if boss_slot >= 4 and boss_slot < 4 + EXTRA_BOSS_DEFS.size():
+			var edef: Dictionary = EXTRA_BOSS_DEFS[boss_slot - 4]
+			b_kit = str(edef["slug"])
+			btd = _get_extra_boss_td(b_kit)
+			bhp = float(edef["hp"])
+		if btd == null:
+			boss_slot = boss_slot % roster_data.size()
+			_boss_slot_active = boss_slot
+			b_kit = ""
+			btd = roster_data[boss_slot]
+		bhp *= (1.35 if run_diff == 2 else 1.0)
 		var b := TimelineFighter25D.new()
 		b.position = Vector2(190.0 + z_off_b, 95)
 		b.ai_target = player
 		b.facing = -1.0
+		b.enemy_kit = b_kit
 		b.immortal = (run_diff == 0)
 		b.ai_speed_mult = 0.65 if run_diff == 0 else (1.3 if run_diff == 2 else 1.0)
 		_actors.add_child(b)
-		b.setup(btd, self, true, Color(0.95, 0.78, 0.85, 1.0), bhp, true)
+		b.setup(btd, self, true, Color.WHITE if not b_kit.is_empty() else Color(0.95, 0.78, 0.85, 1.0), bhp, true)
 		b.defeated.connect(_on_enemy_defeated)
 		b.hp_changed.connect(_on_boss_hp_changed)
 		b.armor_changed.connect(_on_boss_armor_changed)
@@ -1554,7 +1600,21 @@ func _input(event: InputEvent) -> void:
 					break
 
 
+func _get_extra_boss_td(slug: String) -> TimelineData:
+	if _extra_boss_cache.has(slug):
+		return _extra_boss_cache[slug]
+	for edef in EXTRA_BOSS_DEFS:
+		if str(edef["slug"]) == slug:
+			var d := TimelineData.new()
+			if d.load_json(str(edef["path"])):
+				_extra_boss_cache[slug] = d
+				return d
+	return null
+
+
 func _clear_fx() -> void:
+	if _hazards_layer != null:
+		_hazards_layer.clear_all()
 	for v in vfxs:
 		if is_instance_valid(v): v.queue_free()
 	vfxs.clear()
@@ -2624,6 +2684,8 @@ func step_60hz(dt: float) -> void:
 
 	if _props_layer != null:
 		_props_layer.step_pickups(dt, player)
+	if _hazards_layer != null:
+		_hazards_layer.step_hazards()
 
 	if _go_ticks > 0:
 		_go_ticks -= 1

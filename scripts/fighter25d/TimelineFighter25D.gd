@@ -16,7 +16,14 @@ var data: TimelineData = null
 var arena = null
 var is_enemy: bool = false
 var is_boss: bool = false
+const ENEMY_KITS_SCRIPT := preload("res://scripts/fighter25d/EnemyBossKits.gd")
+
 var mob_archetype: String = "" # "" | "grunt" | "ranger" | "shield" | "bomber"
+var enemy_kit: String = "" # "" | "asura" | "dahana" | "muno"
+var _kit_cd: int = 24
+var _kit_state: String = ""
+var _kit_ticks: int = 0
+var _kit_phase2: bool = false
 var _bomb_armed: bool = false
 var _bomb_ticks: int = 0
 var _arch_lbl: Label = null
@@ -180,27 +187,39 @@ func setup(td: TimelineData, p_arena, enemy_mode: bool = false, start_tint: Colo
 		_enemy_hp_fill.color = Color(0.95, 0.22, 0.26, 1.0)
 		_enemy_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_enemy_hp_bg.add_child(_enemy_hp_fill)
-		if not mob_archetype.is_empty():
+		if not mob_archetype.is_empty() or (not enemy_kit.is_empty() and not is_boss):
 			_arch_lbl = Label.new()
-			_arch_lbl.position = Vector2(-46, -156)
-			_arch_lbl.size = Vector2(92, 16)
+			_arch_lbl.position = Vector2(-56, -156)
+			_arch_lbl.size = Vector2(112, 16)
 			_arch_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			_arch_lbl.add_theme_font_size_override("font_size", 10)
 			_arch_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 			_arch_lbl.add_theme_constant_override("outline_size", 3)
-			match mob_archetype:
-				"grunt":
-					_arch_lbl.text = "CẬN CHIẾN"
-					_arch_lbl.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35))
-				"ranger":
-					_arch_lbl.text = "XẠ THỦ"
-					_arch_lbl.add_theme_color_override("font_color", Color(0.40, 0.92, 1.0))
-				"shield":
-					_arch_lbl.text = "KHIÊN NẶNG"
-					_arch_lbl.add_theme_color_override("font_color", Color(0.75, 0.86, 1.0))
-				"bomber":
-					_arch_lbl.text = "BỘC PHÁ"
-					_arch_lbl.add_theme_color_override("font_color", Color(1.0, 0.32, 0.32))
+			if not enemy_kit.is_empty():
+				match enemy_kit:
+					"asura":
+						_arch_lbl.text = "TU LA GIỚI"
+						_arch_lbl.add_theme_color_override("font_color", Color(1.0, 0.36, 0.56))
+					"dahana":
+						_arch_lbl.text = "TINH ANH • HỎA VŨ"
+						_arch_lbl.add_theme_color_override("font_color", Color(1.0, 0.58, 0.22))
+					"muno":
+						_arch_lbl.text = "TINH ANH • THỦY QUÁI"
+						_arch_lbl.add_theme_color_override("font_color", Color(0.38, 0.86, 1.0))
+			else:
+				match mob_archetype:
+					"grunt":
+						_arch_lbl.text = "CẬN CHIẾN"
+						_arch_lbl.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35))
+					"ranger":
+						_arch_lbl.text = "XẠ THỦ"
+						_arch_lbl.add_theme_color_override("font_color", Color(0.40, 0.92, 1.0))
+					"shield":
+						_arch_lbl.text = "KHIÊN NẶNG"
+						_arch_lbl.add_theme_color_override("font_color", Color(0.75, 0.86, 1.0))
+					"bomber":
+						_arch_lbl.text = "BỘC PHÁ"
+						_arch_lbl.add_theme_color_override("font_color", Color(1.0, 0.32, 0.32))
 			_pivot.add_child(_arch_lbl)
 
 	if is_boss:
@@ -543,7 +562,7 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 		global_position += kb_vel * dt
 		_clamp_to_arena()
 		_update_visual_pos()
-		play_anim(data.hurt_anim)
+		play_anim("p2_hurt" if (enemy_kit == "asura" and _kit_phase2) else data.hurt_anim)
 		_step_anim()
 		if guard_broken_ticks == 0 and hp > 0.0:
 			armor = max_armor
@@ -584,7 +603,7 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 		if height > 4.0:
 			play_anim(data.fall_anim if height_vel < 0 else data.air_hurt_anim)
 		else:
-			play_anim(data.hurt_anim)
+			play_anim("p2_hurt" if (enemy_kit == "asura" and _kit_phase2) else data.hurt_anim)
 		_step_anim()
 		if hurt_ticks == 0 and height <= 1.0:
 			_reset_combo_state()
@@ -652,6 +671,9 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 
 
 func _step_boss_ai(dt: float) -> void:
+	if not enemy_kit.is_empty():
+		ENEMY_KITS_SCRIPT.step_kit(self, dt)
+		return
 	if ai_target == null or not is_instance_valid(ai_target) or ai_target.dead:
 		floor_vel = Vector2.ZERO
 		is_guarding = false
@@ -894,6 +916,9 @@ func _step_boss_ai(dt: float) -> void:
 
 
 func _step_enemy_ai(dt: float) -> void:
+	if not enemy_kit.is_empty():
+		ENEMY_KITS_SCRIPT.step_kit(self, dt)
+		return
 	if ai_target == null or not is_instance_valid(ai_target) or ai_target.dead:
 		floor_vel = Vector2.ZERO
 		play_anim(data.idle_anim)
