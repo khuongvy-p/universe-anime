@@ -1654,9 +1654,9 @@ func apply_vortex_pull(vx: float, vz: float, force: float, radius: float, pull_z
 func enemy_strike(attacker: TimelineFighter25D, dmg: float = 65.0) -> void:
 	if player == null or not is_instance_valid(player) or player.dead:
 		return
-	var dx := absf(player.global_position.x - attacker.global_position.x)
+	var forward := (player.global_position.x - attacker.global_position.x) * attacker.facing
 	var dz := absf(player.global_position.y - attacker.global_position.y)
-	if dx <= 155.0 and dz <= 52.0 and player.height < 90.0:
+	if forward >= -30.0 and forward <= 155.0 and dz <= 52.0 and player.height < 90.0:
 		_register_hit(player, {
 			"dmg": dmg, "kb_x": 240.0, "launch_y": 0.0, "stun": 0.28, "hitstop": 0.055,
 			"snd": "", "spark": "", "shake": 9.0,

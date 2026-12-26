@@ -641,8 +641,6 @@ func _step_boss_ai(dt: float) -> void:
 				move_vel_ticks = 10
 				var m2 := data.get_move("combo2")
 				force_anim(str(m2["anims"][0].get("anim", data.idle_anim)) if not m2.is_empty() and m2.get("anims", []).size() > 0 else data.idle_anim)
-				if arena != null and arena.has_method("enemy_strike"):
-					arena.enemy_strike(self, 78.0 if boss_phase >= 2 else 62.0)
 			elif not ai_pending_move.is_empty() and data.moves.has(ai_pending_move):
 				start_move(ai_pending_move)
 				ai_pending_move = ""
@@ -652,6 +650,8 @@ func _step_boss_ai(dt: float) -> void:
 	if ai_attacking_ticks > 0:
 		ai_attacking_ticks -= 1
 		floor_vel = Vector2.ZERO
+		if ai_attacking_ticks == 10 and arena != null and arena.has_method("enemy_strike"):
+			arena.enemy_strike(self, 78.0 if boss_phase >= 2 else 62.0)
 		if ai_attacking_ticks == 0:
 			ai_cd = randf_range(0.95, 1.5) if boss_phase >= 2 else randf_range(1.25, 1.95)
 			force_anim(data.idle_anim)
@@ -862,12 +862,12 @@ func _step_enemy_ai(dt: float) -> void:
 			move_vel_ticks = 10
 			var m2 := data.get_move("combo2")
 			force_anim(str(m2["anims"][0].get("anim", data.idle_anim)) if not m2.is_empty() and m2.get("anims", []).size() > 0 else data.idle_anim)
-			if arena != null and arena.has_method("enemy_strike"):
-				arena.enemy_strike(self, 55.0)
 		return
 	if ai_attacking_ticks > 0:
 		ai_attacking_ticks -= 1
 		floor_vel = Vector2.ZERO
+		if ai_attacking_ticks == 10 and arena != null and arena.has_method("enemy_strike"):
+			arena.enemy_strike(self, 55.0)
 		if ai_attacking_ticks == 0:
 			ai_cd = randf_range(1.6, 2.5)
 			force_anim(data.idle_anim)
