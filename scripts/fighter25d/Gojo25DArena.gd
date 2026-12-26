@@ -1672,13 +1672,27 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 		dmg *= _combo_scale_now
 	elif target.is_enemy:
 		_combo_scale_now = 1.0
+	var armor_dmg_v := float(cfg.get("armor_dmg", -1.0))
+	var is_crit := false
 	if arena_mode != "free" and target.is_enemy and has_node("/root/GameManager"):
-		dmg *= float(get_node("/root/GameManager").damage_multiplier)
+		var gm := get_node("/root/GameManager")
+		dmg *= float(gm.damage_multiplier)
+		if bool(gm.has_style_dmg_boost) and _style_rank_idx >= 4:
+			dmg *= 1.25
+		if bool(gm.has_execute_bonus) and target.hp <= target.max_hp * 0.40:
+			dmg *= 1.30
+		if float(gm.crit_chance) > 0.0 and randf() < float(gm.crit_chance):
+			is_crit = true
+			dmg *= 1.70
+		if float(gm.armor_break_multiplier) > 1.01 and armor_dmg_v >= 0.0:
+			armor_dmg_v *= float(gm.armor_break_multiplier)
+		elif float(gm.armor_break_multiplier) > 1.01:
+			armor_dmg_v = dmg * 1.35 * float(gm.armor_break_multiplier)
 	var ok := target.take_hit(
 		dmg, attacker_facing,
 		float(cfg.get("kb_x", 160.0)), float(cfg.get("launch_y", 0.0)),
 		float(cfg.get("stun", 0.35)), float(cfg.get("hitstop", 0.05)),
-		float(cfg.get("armor_dmg", -1.0)), bool(cfg.get("unblockable", false))
+		armor_dmg_v, bool(cfg.get("unblockable", false))
 	)
 	if not ok:
 		return false
@@ -1693,6 +1707,14 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 		spawn_damage_number(target.global_position + Vector2(0, -target.height), maxf(3.0, dmg * 0.12), Color(0.55, 0.88, 1.0))
 		_play_td_snd(src_td, hs, 0.65, 1.48)
 		target.hitstop_ticks = 3
+		if not target.is_enemy and arena_mode != "free" and has_node("/root/GameManager") and bool(get_node("/root/GameManager").has_guard_explosion):
+			spawn_callout(target.global_position + Vector2(0, -110), "HỎA BỘC KHIÊN!", Color(1.0, 0.56, 0.22))
+			trigger_flash(Color(1.0, 0.48, 0.18, 0.32), 6)
+			for ae in enemies:
+				if is_instance_valid(ae) and not ae.dead and ae.global_position.distance_to(target.global_position) <= 185.0:
+					ae.kb_vel = Vector2(signf(ae.global_position.x - target.global_position.x) * 380.0, 0.0)
+					ae.hp = maxf(1.0, ae.hp - 48.0)
+					ae.hp_changed.emit(ae.hp, ae.max_hp)
 		return true
 
 	# Determine 3-tier hit impact: Light (3-4t, no shake) | Combo Finisher (7-9t, dir shake + mild zoom) | Break/Super (12-18t, dark bg + invert + audio silence beat)
@@ -1794,7 +1816,16 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 		pg *= float(get_node("/root/GameManager").energy_gain_multiplier)
 	if pg > 0.0 and player != null:
 		player.gain_power(pg)
-	var d_col := Color(1.0, 0.78, 0.22) if bool(res.get("armor_hit", false)) else (Color(0.95, 0.45, 1.0) if tier >= 2 else Color(1.0, 0.92, 0.38))
+	var d_col := Color(1.0, 0.32, 0.22) if is_crit else (Color(1.0, 0.78, 0.22) if bool(res.get("armor_hit", false)) else (Color(0.95, 0.45, 1.0) if tier >= 2 else Color(1.0, 0.92, 0.38)))
+	if arena_mode != "free" and player != null and is_instance_valid(player) and has_node("/root/GameManager"):
+		var gm2 := get_node("/root/GameManager")
+		if float(gm2.leech_percent) > 0.0:
+			player.hp = minf(player.max_hp, player.hp + dealt_final * float(gm2.leech_percent))
+			player.hp_changed.emit(player.hp, player.max_hp)
+		if atk_mv == "launcher" and bool(gm2.has_launcher_bonus) and target.height_vel >= 180.0:
+			target.hp = maxf(1.0, target.hp - 45.0)
+			target.hp_changed.emit(target.hp, target.max_hp)
+			spawn_callout(target.global_position + Vector2(0, -138), "BÃO GIÓ!", Color(0.32, 1.0, 0.72))
 	spawn_damage_number(target.global_position + Vector2(0, -target.height), dealt_final, d_col)
 	return true
 
@@ -2759,6 +2790,12 @@ func _on_orb_picked(orb: SoulOrbData) -> void:
 	if has_node("/root/GameManager"):
 		var gm := get_node("/root/GameManager")
 		gm.apply_soul_orb(orb, null)
+		if orb.effect_type == SoulOrbData.EffectType.MAX_HP_UP and is_instance_valid(player):
+			var bonus := player.max_hp * orb.value
+			player.max_hp += bonus
+			player.hp += bonus
+			player.hp_changed.emit(player.hp, player.max_hp)
+			spawn_callout(player.global_position + Vector2(0, -110), "+%d MÁU TỐI ĐA!" % int(round(bonus)), Color(0.36, 0.96, 0.62))
 		if float(gm.pending_heal_percent) > 0.0 and is_instance_valid(player):
 			var heal_pct: float = float(gm.pending_heal_percent)
 			player.hp = minf(player.max_hp, player.hp + player.max_hp * heal_pct)
@@ -2790,6 +2827,14 @@ func _refresh_run_buffs_label() -> void:
 		parts.append("Sóng Xung Kích")
 	if bool(gm.has_dash_lightning):
 		parts.append("Lôi Bộ")
+	if float(gm.leech_percent) > 0.0:
+		parts.append("Hút Máu")
+	if float(gm.crit_chance) > 0.0:
+		parts.append("Chí Mạng %.0f%%" % (float(gm.crit_chance) * 100.0))
+	if bool(gm.has_guard_explosion):
+		parts.append("Hỏa Bộc Khiên")
+	if bool(gm.has_style_dmg_boost):
+		parts.append("Đỉnh Cao Phong Cách")
 	_run_buffs_lbl.visible = not parts.is_empty()
 	_run_buffs_lbl.text = "Ngọc Hồn: " + " | ".join(parts)
 
@@ -2835,7 +2880,8 @@ func _show_result_panel(victory: bool) -> void:
 			get_node("/root/AudioManager").play_announcer("victory")
 		var rank := _compute_rank()
 		var base_ess := 120 if rank == "S" else (90 if rank == "A" else (70 if rank == "B" else 50))
-		var essence := int(round(float(base_ess) * (1.5 if run_diff == 2 else 1.0)))
+		var ess_mult: float = float(get_node("/root/GameManager").essence_multiplier) if has_node("/root/GameManager") else 1.0
+		var essence := int(round(float(base_ess) * (1.5 if run_diff == 2 else 1.0) * ess_mult))
 		var slot := clampi(_boss_slot_active, 0, CANONICAL_NAMES.size() - 1)
 		var boss_save_name: String = CANONICAL_NAMES[slot]
 		if has_node("/root/SaveManager") and run_diff != 0:
@@ -2999,8 +3045,11 @@ func trigger_perfect_counter(attacker: TimelineFighter25D) -> void:
 		attacker.global_position = clamp_floor_pos(target.global_position + Vector2(-attacker.facing * 64.0, 0.0))
 		spawn_callout(target.global_position + Vector2(0, -118), "PHẢN CÔNG!", Color(0.45, 0.95, 1.0))
 		add_style_points(140.0)
+		var pc_dmg := 95.0
+		if arena_mode != "free" and has_node("/root/GameManager") and bool(get_node("/root/GameManager").has_vanish_counter_boost):
+			pc_dmg *= 1.45
 		_register_hit(target, {
-			"dmg": 95.0, "kb_x": 120.0, "launch_y": 490.0,
+			"dmg": pc_dmg, "kb_x": 120.0, "launch_y": 490.0,
 			"stun": 0.65, "hitstop": 0.14, "armor_dmg": 140.0,
 			"spark": _find_spark(attacker.data), "spark_sc": 0.85, "shake": 11.0,
 		}, attacker.facing, attacker.data)

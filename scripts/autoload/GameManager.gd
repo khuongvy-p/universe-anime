@@ -21,8 +21,18 @@ var boss_rush_difficulty: int = 1 # 0=practice, 1=normal, 2=nightmare
 var damage_multiplier: float = 1.0
 var energy_gain_multiplier: float = 1.0
 var attack_speed_multiplier: float = 1.0
+var max_hp_multiplier: float = 1.0
+var leech_percent: float = 0.0
+var crit_chance: float = 0.0
+var armor_break_multiplier: float = 1.0
+var essence_multiplier: float = 1.0
 var has_combo3_shockwave: bool = false
 var has_dash_lightning: bool = false
+var has_guard_explosion: bool = false
+var has_vanish_counter_boost: bool = false
+var has_style_dmg_boost: bool = false
+var has_launcher_bonus: bool = false
+var has_execute_bonus: bool = false
 var pending_heal_percent: float = 0.0
 
 var all_characters: Array[CharacterData] = []
@@ -72,12 +82,25 @@ func _init_characters() -> void:
 
 func _init_soul_orbs() -> void:
 	var defs := [
-		["dmg_25", "Sức mạnh Haki", "+25% sát thương đòn đánh", SoulOrbData.EffectType.DAMAGE_UP, 0.25, Color(1.0, 0.35, 0.25)],
-		["nrg_30", "Hơi thở Mặt Trời", "+30% tốc độ hồi năng lượng Ultimate", SoulOrbData.EffectType.ENERGY_REGEN_UP, 0.30, Color(1.0, 0.85, 0.2)],
-		["shockwave", "Sóng xung kích", "Đòn Combo 3 tạo sóng xung kích tầm xa", SoulOrbData.EffectType.COMBO3_SHOCKWAVE, 1.0, Color(0.35, 0.9, 1.0)],
-		["dash_bolt", "Lôi Bộ", "Dash để lại vụ nổ sét quanh điểm xuất phát", SoulOrbData.EffectType.DASH_LIGHTNING, 1.0, Color(0.7, 0.45, 1.0)],
-		["heal_30", "Thịt Nướng", "Hồi ngay 30% máu tối đa", SoulOrbData.EffectType.HEAL_PERCENT, 0.30, Color(0.3, 1.0, 0.45)],
-		["atk_spd_20", "Tốc độ Gear", "Tăng tốc đánh thêm 20%", SoulOrbData.EffectType.ATTACK_SPEED_UP, 0.20, Color(1.0, 0.6, 0.9)],
+		# Thường (0)
+		["dmg_25", "Sức mạnh Haki", "+25% sát thương đòn đánh", SoulOrbData.EffectType.DAMAGE_UP, 0.25, 0, Color(1.0, 0.35, 0.25)],
+		["nrg_35", "Hơi thở Mặt Trời", "+35% hồi năng lượng Ultimate", SoulOrbData.EffectType.ENERGY_REGEN_UP, 0.35, 0, Color(1.0, 0.85, 0.2)],
+		["heal_35", "Thịt Nướng", "Hồi ngay 35% máu tối đa", SoulOrbData.EffectType.HEAL_PERCENT, 0.35, 0, Color(0.3, 1.0, 0.45)],
+		["atk_spd_20", "Tốc độ Gear", "+20% tốc độ đánh (đồng bộ hình)", SoulOrbData.EffectType.ATTACK_SPEED_UP, 0.20, 0, Color(1.0, 0.6, 0.9)],
+		["armor_hunt", "Thợ Săn Giáp", "+55% sát thương phá giáp", SoulOrbData.EffectType.ARMOR_BREAK_UP, 0.55, 0, Color(1.0, 0.72, 0.28)],
+		["essence_plus", "Tinh Hoa Kép", "+60% Tinh Hoa khi thắng", SoulOrbData.EffectType.ESSENCE_MULT, 0.60, 0, Color(0.75, 0.85, 1.0)],
+		# Hiếm (1)
+		["shockwave", "Sóng Xung Kích", "Combo 3+/Hất tung phóng sóng tầm xa", SoulOrbData.EffectType.COMBO3_SHOCKWAVE, 1.0, 1, Color(0.35, 0.9, 1.0)],
+		["dash_bolt", "Lôi Bộ", "Dash nổ sét tại chỗ (hồi 3s)", SoulOrbData.EffectType.DASH_LIGHTNING, 1.0, 1, Color(0.7, 0.45, 1.0)],
+		["max_hp_25", "Thân Thể Sắt", "+25% máu tối đa & hồi phần tăng", SoulOrbData.EffectType.MAX_HP_UP, 0.25, 1, Color(0.36, 0.96, 0.62)],
+		["leech_8", "Huyết Kiếm", "Hồi máu bằng 8% sát thương gây ra", SoulOrbData.EffectType.LEECH_ON_HIT, 0.08, 1, Color(1.0, 0.28, 0.42)],
+		["crit_22", "Tâm Nhãn", "+22% chí mạng (1.7× sát thương)", SoulOrbData.EffectType.CRIT_CHANCE, 0.22, 1, Color(1.0, 0.88, 0.32)],
+		["guard_nova", "Hỏa Bộc Khiên", "Đỡ đòn phát nổ đẩy lùi địch", SoulOrbData.EffectType.GUARD_EXPLOSION, 1.0, 1, Color(1.0, 0.54, 0.22)],
+		# Huyền thoại (2)
+		["vanish_spark", "Phản Chấn Tử Quang", "Phản công sau Z-Vanish +45% DMG", SoulOrbData.EffectType.VANISH_COUNTER_BOOST, 0.45, 2, Color(0.45, 0.96, 1.0)],
+		["style_overdrive", "Đỉnh Cao Phong Cách", "Hạng S/SS/SSS tăng thêm +25% DMG", SoulOrbData.EffectType.STYLE_DMG_BOOST, 0.25, 2, Color(1.0, 0.22, 0.42)],
+		["launcher_gale", "Bão Gió Hất Tung", "Chiêu K thêm lốc xoáy phụ +45 DMG", SoulOrbData.EffectType.LAUNCHER_BONUS, 45.0, 2, Color(0.32, 1.0, 0.72)],
+		["executioner", "Đao Phủ", "+30% DMG lên địch dưới 40% máu", SoulOrbData.EffectType.EXECUTE_BONUS, 0.30, 2, Color(0.95, 0.32, 0.98)],
 	]
 	for d in defs:
 		var orb := SoulOrbData.new()
@@ -86,7 +109,8 @@ func _init_soul_orbs() -> void:
 		orb.description = d[2]
 		orb.effect_type = d[3]
 		orb.value = d[4]
-		orb.orb_color = d[5]
+		orb.rarity = d[5]
+		orb.orb_color = d[6]
 		all_soul_orbs.append(orb)
 
 
@@ -196,8 +220,18 @@ func _recompute_modifiers() -> void:
 	damage_multiplier = 1.0
 	energy_gain_multiplier = 1.0
 	attack_speed_multiplier = 1.0
+	max_hp_multiplier = 1.0
+	leech_percent = 0.0
+	crit_chance = 0.0
+	armor_break_multiplier = 1.0
+	essence_multiplier = 1.0
 	has_combo3_shockwave = false
 	has_dash_lightning = false
+	has_guard_explosion = false
+	has_vanish_counter_boost = false
+	has_style_dmg_boost = false
+	has_launcher_bonus = false
+	has_execute_bonus = false
 	for b in active_buffs:
 		match b.effect_type:
 			SoulOrbData.EffectType.DAMAGE_UP:
@@ -206,8 +240,28 @@ func _recompute_modifiers() -> void:
 				energy_gain_multiplier += b.value
 			SoulOrbData.EffectType.ATTACK_SPEED_UP:
 				attack_speed_multiplier += b.value
+			SoulOrbData.EffectType.MAX_HP_UP:
+				max_hp_multiplier += b.value
+			SoulOrbData.EffectType.LEECH_ON_HIT:
+				leech_percent += b.value
+			SoulOrbData.EffectType.CRIT_CHANCE:
+				crit_chance = minf(0.85, crit_chance + b.value)
+			SoulOrbData.EffectType.ARMOR_BREAK_UP:
+				armor_break_multiplier += b.value
+			SoulOrbData.EffectType.ESSENCE_MULT:
+				essence_multiplier += b.value
 			SoulOrbData.EffectType.COMBO3_SHOCKWAVE:
 				has_combo3_shockwave = true
 			SoulOrbData.EffectType.DASH_LIGHTNING:
 				has_dash_lightning = true
+			SoulOrbData.EffectType.GUARD_EXPLOSION:
+				has_guard_explosion = true
+			SoulOrbData.EffectType.VANISH_COUNTER_BOOST:
+				has_vanish_counter_boost = true
+			SoulOrbData.EffectType.STYLE_DMG_BOOST:
+				has_style_dmg_boost = true
+			SoulOrbData.EffectType.LAUNCHER_BONUS:
+				has_launcher_bonus = true
+			SoulOrbData.EffectType.EXECUTE_BONUS:
+				has_execute_bonus = true
 
