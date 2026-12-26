@@ -21,6 +21,8 @@ const ANNOUNCER_PATHS := {
 
 var current_state: MusicState = MusicState.NONE
 var bgm_muted: bool = false
+var _style_intensity: float = 0.0
+var _base_bgm_db: float = -10.5
 var _bgm_player: AudioStreamPlayer = null
 var _sfx_player: AudioStreamPlayer = null
 var _ann_player: AudioStreamPlayer = null
@@ -81,6 +83,13 @@ func toggle_bgm_mute() -> bool:
 	return bgm_muted
 
 
+func set_style_intensity(norm: float) -> void:
+	_style_intensity = clampf(norm, 0.0, 1.0)
+	if _bgm_player != null and _bgm_player.playing and (_fade_tween == null or not _fade_tween.is_valid()):
+		_bgm_player.volume_db = _base_bgm_db + _style_intensity * 4.0
+		_bgm_player.pitch_scale = 1.0 + _style_intensity * 0.065
+
+
 func set_music_state(new_state: MusicState, stream: AudioStream = null) -> void:
 	if new_state == current_state and stream == null:
 		return
@@ -95,6 +104,7 @@ func set_music_state(new_state: MusicState, stream: AudioStream = null) -> void:
 			_fade_tween.tween_callback(_bgm_player.stop)
 		return
 	var target_db := -11.5 if new_state == MusicState.HUB else (-9.5 if new_state == MusicState.DUNGEON else -8.5)
+	_base_bgm_db = target_db
 	_fade_tween = create_tween()
 	if _bgm_player.playing:
 		_fade_tween.tween_property(_bgm_player, "volume_db", -40.0, 0.4)

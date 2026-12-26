@@ -148,6 +148,26 @@ var _timer_lbl: Label = null
 var _combo_sub_lbl: Label = null
 var _combo_dmg_total: float = 0.0
 var _combo_scale_now: float = 1.0
+var _style_pts: float = 0.0
+var _style_rank_idx: int = 0
+var _style_idle_ticks: int = 0
+var _style_recent: Array[String] = []
+var _style_lbl: Label = null
+var _style_word_lbl: Label = null
+var _style_fill: ColorRect = null
+const STYLE_RANKS := ["D", "C", "B", "A", "S", "SS", "SSS"]
+const STYLE_WORDS := ["DEADLY", "CRUEL", "BRUTAL", "ANARCHIC", "SAVAGE", "SENSATIONAL", "SUPREME!"]
+const STYLE_THRESH := [0.0, 100.0, 220.0, 380.0, 560.0, 780.0, 1000.0]
+const STYLE_COLS := [
+	Color(0.68, 0.72, 0.80),
+	Color(0.32, 0.88, 0.82),
+	Color(0.30, 0.72, 1.0),
+	Color(0.28, 0.96, 0.56),
+	Color(1.0, 0.86, 0.24),
+	Color(1.0, 0.46, 0.18),
+	Color(1.0, 0.18, 0.34),
+]
+const STYLE_PWR_MULT := [1.00, 1.05, 1.12, 1.20, 1.30, 1.40, 1.50]
 var _boss_hp_ghost: ColorRect = null
 var _boss_hp_pct: float = 1.0
 var _boss_hp_ghost_pct: float = 1.0
@@ -560,6 +580,51 @@ func _build_hud() -> void:
 	_combo_sub_lbl.add_theme_constant_override("outline_size", 5)
 	_combo_sub_lbl.visible = false
 	root.add_child(_combo_sub_lbl)
+
+	# Sleek D -> SSS Style Rank meter on right edge under combo counter
+	var st_wrap := Control.new()
+	st_wrap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	st_wrap.offset_left = -220.0
+	st_wrap.offset_right = -28.0
+	st_wrap.offset_top = 166.0
+	st_wrap.offset_bottom = 240.0
+	st_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(st_wrap)
+
+	_style_lbl = Label.new()
+	_style_lbl.position = Vector2(0, -6)
+	_style_lbl.size = Vector2(192, 48)
+	_style_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_style_lbl.add_theme_font_size_override("font_size", 42)
+	_style_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_style_lbl.add_theme_constant_override("outline_size", 8)
+	_style_lbl.text = "D"
+	_style_lbl.visible = false
+	st_wrap.add_child(_style_lbl)
+
+	_style_word_lbl = Label.new()
+	_style_word_lbl.position = Vector2(0, 42)
+	_style_word_lbl.size = Vector2(192, 18)
+	_style_word_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_style_word_lbl.add_theme_font_size_override("font_size", 12)
+	_style_word_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_style_word_lbl.add_theme_constant_override("outline_size", 4)
+	_style_word_lbl.visible = false
+	st_wrap.add_child(_style_word_lbl)
+
+	var st_bg := ColorRect.new()
+	st_bg.position = Vector2(68, 60)
+	st_bg.size = Vector2(124, 6)
+	st_bg.color = Color(0.06, 0.08, 0.14, 0.85)
+	st_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	st_bg.name = "StyleBG"
+	st_wrap.add_child(st_bg)
+	_style_fill = ColorRect.new()
+	_style_fill.size = Vector2(0, 6)
+	_style_fill.color = STYLE_COLS[0]
+	_style_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	st_bg.add_child(_style_fill)
+	_style_fill.get_parent().visible = false
 
 	_toast_lbl = Label.new()
 	_toast_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -1177,6 +1242,8 @@ func on_wall_bounce(f: TimelineFighter25D, wall_dir: float) -> void:
 	trigger_impact_frame(3)
 	trigger_shake_dir(14.0, 12, Vector2(wall_dir, 0.0))
 	spawn_callout(f.global_position + Vector2(0, -f.height), "WALL BOUNCE!", Color(1.0, 0.62, 0.2))
+	if f.is_enemy:
+		add_style_points(120.0)
 	_play_td_snd(f.data, f.data.vanish_snd if not f.data.vanish_snd.is_empty() else "", 0.85, 0.68)
 	# Crisp impact burst using fighter's first hit spark
 	var sp := _find_spark(f.data)
@@ -1187,6 +1254,8 @@ func on_wall_bounce(f: TimelineFighter25D, wall_dir: float) -> void:
 func on_ground_bounce(f: TimelineFighter25D) -> void:
 	trigger_shake_dir(11.0, 9, Vector2(0.0, 1.0))
 	spawn_callout(f.global_position, "GROUND BOUNCE!", Color(1.0, 0.85, 0.35))
+	if f.is_enemy:
+		add_style_points(85.0)
 	_play_td_snd(f.data, f.data.vanish_snd if not f.data.vanish_snd.is_empty() else "", 0.8, 0.62)
 
 
@@ -1379,6 +1448,10 @@ func _clear_fx() -> void:
 	for a in _assists:
 		if is_instance_valid(a): a.queue_free()
 	_assists.clear()
+	if _style_pts > 0.0:
+		_style_pts = 0.0
+		_style_recent.clear()
+		_refresh_style_hud()
 	_superpause_ticks = 0
 	_bg_dim_ticks = 0
 	_flash_ticks = 0
@@ -1557,10 +1630,29 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 		target.hitstop_ticks = 4 if base_dmg >= 28.0 else 3
 
 	if not target.is_enemy:
-		# Player got hit by Boss!
+		# Player got hit by Boss! Style drops sharply!
+		add_style_points(-240.0)
 		trigger_shake_dir(maxf(7.0, sh), 9 if tier >= 2 else 5, blow_dir)
 		spawn_damage_number(target.global_position + Vector2(0, -target.height), dmg, Color(1.0, 0.28, 0.28))
 		return true
+
+	# Style points: reward variety / airborne / armor break, penalize single-move spam!
+	var s_delta := 28.0
+	if not atk_mv.is_empty():
+		if _style_recent.size() >= 1 and _style_recent[_style_recent.size() - 1] == atk_mv:
+			s_delta = -32.0
+		elif _style_recent.has(atk_mv):
+			s_delta = 18.0
+		else:
+			s_delta = 85.0
+		_style_recent.append(atk_mv)
+		if _style_recent.size() > 3:
+			_style_recent.pop_front()
+	if target.height > 20.0:
+		s_delta += 55.0
+	if bool(res.get("armor_broken", false)):
+		s_delta += 140.0
+	add_style_points(s_delta)
 
 	_combo += 1
 	_run_max_combo = maxi(_run_max_combo, _combo)
@@ -1581,6 +1673,7 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 			"life": 14 if tier == 1 else 18, "blend": "add", "bind": "world", "z": 24,
 		}, target, attacker_facing)
 	var pg := float(cfg.get("pgain", 0.0))
+	pg *= float(STYLE_PWR_MULT[clampi(_style_rank_idx, 0, STYLE_PWR_MULT.size() - 1)])
 	if arena_mode != "free" and has_node("/root/GameManager"):
 		pg *= float(get_node("/root/GameManager").energy_gain_multiplier)
 	if pg > 0.0 and player != null:
@@ -2192,6 +2285,13 @@ func step_60hz(dt: float) -> void:
 			if _combo_sub_lbl != null:
 				_combo_sub_lbl.visible = false
 
+	# Gentle Style Rank decay when idle
+	if _style_idle_ticks > 0:
+		_style_idle_ticks -= 1
+	elif _style_pts > 0.0:
+		_style_pts = maxf(0.0, _style_pts - 0.38)
+		_refresh_style_hud()
+
 	if _toast_timer > 0.0:
 		_toast_timer -= dt
 		if _toast_timer <= 0.0:
@@ -2547,6 +2647,39 @@ func _toggle_bgm_mute() -> void:
 			_mute_btn.text = "[N] Nhạc: TẮT" if muted else "[N] Nhạc: BẬT"
 
 
+func add_style_points(delta_pts: float) -> void:
+	_style_pts = clampf(_style_pts + delta_pts, 0.0, 1150.0)
+	if delta_pts > 0.0:
+		_style_idle_ticks = 90
+	_refresh_style_hud()
+
+
+func _refresh_style_hud() -> void:
+	var new_idx := 0
+	for i in STYLE_THRESH.size():
+		if _style_pts >= float(STYLE_THRESH[i]):
+			new_idx = i
+	_style_rank_idx = new_idx
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").set_style_intensity(float(_style_rank_idx) / 6.0)
+	var active := _style_pts > 1.0
+	if _style_lbl != null:
+		_style_lbl.visible = active
+		_style_lbl.text = str(STYLE_RANKS[_style_rank_idx])
+		_style_lbl.add_theme_color_override("font_color", STYLE_COLS[_style_rank_idx])
+	if _style_word_lbl != null:
+		_style_word_lbl.visible = active
+		_style_word_lbl.text = str(STYLE_WORDS[_style_rank_idx])
+		_style_word_lbl.add_theme_color_override("font_color", STYLE_COLS[_style_rank_idx])
+	if _style_fill != null:
+		_style_fill.get_parent().visible = active
+		var lo := float(STYLE_THRESH[_style_rank_idx])
+		var hi := float(STYLE_THRESH[_style_rank_idx + 1]) if _style_rank_idx + 1 < STYLE_THRESH.size() else 1150.0
+		var frac := clampf((_style_pts - lo) / maxf(1.0, hi - lo), 0.0, 1.0)
+		_style_fill.size.x = 124.0 * frac
+		_style_fill.color = STYLE_COLS[_style_rank_idx]
+
+
 func trigger_perfect_counter(attacker: TimelineFighter25D) -> void:
 	if not is_instance_valid(attacker):
 		return
@@ -2564,6 +2697,7 @@ func trigger_perfect_counter(attacker: TimelineFighter25D) -> void:
 		attacker.facing = 1.0 if target.global_position.x >= attacker.global_position.x else -1.0
 		attacker.global_position = clamp_floor_pos(target.global_position + Vector2(-attacker.facing * 64.0, 0.0))
 		spawn_callout(target.global_position + Vector2(0, -118), "PHẢN CÔNG!", Color(0.45, 0.95, 1.0))
+		add_style_points(140.0)
 		_register_hit(target, {
 			"dmg": 95.0, "kb_x": 120.0, "launch_y": 490.0,
 			"stun": 0.65, "hitstop": 0.14, "armor_dmg": 140.0,
