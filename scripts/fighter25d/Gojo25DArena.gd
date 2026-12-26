@@ -1609,7 +1609,7 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 	var src_td := attacker_data if attacker_data != null else td
 	var base_dmg := float(cfg.get("dmg", 25.0))
 	var dmg := base_dmg
-	if target.is_enemy and _combo >= 2:
+	if target.is_enemy and _combo >= 2 and not bool(cfg.get("no_scale", false)):
 		var mv_cost := 0
 		if is_instance_valid(player) and not player.current_move.is_empty() and src_td == td:
 			mv_cost = int(src_td.get_move(player.current_move).get("power_cost", 0))
@@ -1662,7 +1662,7 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 		trigger_silence_beat(10)
 		trigger_bg_dim(Color(0.0, 0.0, 0.02, 0.72), 24)
 		trigger_impact_frame(5)
-		trigger_flash(Color(1.0, 0.82, 0.25, 0.72), 10)
+		trigger_flash(Color(1.0, 0.82, 0.25, 0.34), 8)
 		trigger_zoom(1.15, 22)
 		trigger_shake_dir(18.0, 16, blow_dir)
 		_queue_boom_snd(src_td, hs, 1.12, 0.66)
@@ -2291,7 +2291,7 @@ func step_60hz(dt: float) -> void:
 			ft.armor = 0.0
 			_register_hit(ft, {
 				"dmg": 340.0, "kb_x": 380.0, "launch_y": 540.0,
-				"stun": 0.9, "hitstop": 0.25, "unblockable": true,
+				"stun": 0.9, "hitstop": 0.25, "unblockable": true, "no_scale": true,
 				"spark": _find_spark(td), "spark_sc": 1.35, "shake": 20.0,
 			}, player.facing if is_instance_valid(player) else 1.0, td)
 			if _backdrop != null and _backdrop.has_method("add_ground_crater"):
