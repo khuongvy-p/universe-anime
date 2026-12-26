@@ -2,7 +2,7 @@ extends Node2D
 ## MultiverseHub: 4-universe lobby with pedestals (press E to switch character),
 ## Battle Portal (-> DungeonRoom), and Boss Rush Portal.
 
-@onready var player: LuffyPlayer = $Actors/LuffyPlayer
+@onready var player: CharacterBody2D = $Actors/HubAvatar
 @onready var prompt_label: Label = $HUD/Root/PromptLabel
 @onready var active_char_label: Label = $HUD/Root/ActiveCharLabel
 @onready var picker_panel: PanelContainer = $HUD/Root/CharPicker
@@ -29,16 +29,16 @@ func _ready() -> void:
 		{"u": CharacterData.UniverseId.BLACK_CLOVER, "name": "BLACK CLOVER", "node": $Pedestals/ShadowGarden},
 	]
 	battle_portal.body_entered.connect(func(b: Node2D) -> void:
-		if b is LuffyPlayer:
+		if b is CharacterBody2D:
 			GameManager.start_unified_run("dungeon")
 			get_tree().call_deferred("change_scene_to_file", "res://scenes/Gojo25DArena.tscn")
 	)
 	boss_rush_portal.body_entered.connect(func(b: Node2D) -> void:
-		if b is LuffyPlayer:
+		if b is CharacterBody2D:
 			boss_rush_ui.open_selector()
 	)
 	training_portal.body_entered.connect(func(b: Node2D) -> void:
-		if b is LuffyPlayer:
+		if b is CharacterBody2D:
 			GameManager.start_unified_run("free")
 			get_tree().call_deferred("change_scene_to_file", "res://scenes/Gojo25DArena.tscn")
 	)

@@ -1,7 +1,7 @@
 [gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/MultiverseHub.gd" id="1_hub"]
-[ext_resource type="PackedScene" path="res://scenes/LuffyPlayer.tscn" id="2_luffy"]
+[ext_resource type="Script" path="res://scripts/HubAvatar25D.gd" id="2_avatar"]
 [ext_resource type="PackedScene" path="res://scenes/BattleCamera.tscn" id="3_cam"]
 [ext_resource type="PackedScene" path="res://scenes/BossRushUI.tscn" id="4_br"]
 [ext_resource type="PackedScene" path="res://scenes/ArenaBackdrop25D.tscn" id="5_bg"]
@@ -15,6 +15,10 @@ size = Vector2(1060, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
 size = Vector2(32, 540)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_avatar"]
+radius = 18.0
+height = 48.0
 
 [node name="MultiverseHub" type="Node2D"]
 script = ExtResource("1_hub")
@@ -103,7 +107,7 @@ offset_left = -100.0
 offset_top = -54.0
 offset_right = 100.0
 offset_bottom = -30.0
-text = "GOJO MUGEN ARENA"
+text = "ĐẤU TRƯỜNG TỰ DO"
 horizontal_alignment = 1
 
 [node name="Pedestals" type="Node2D" parent="."]
@@ -183,11 +187,16 @@ horizontal_alignment = 1
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="LuffyPlayer" parent="Actors" instance=ExtResource("2_luffy")]
+[node name="HubAvatar" type="CharacterBody2D" parent="Actors"]
 position = Vector2(0, 10)
+script = ExtResource("2_avatar")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Actors/HubAvatar"]
+position = Vector2(0, -14)
+shape = SubResource("CapsuleShape2D_avatar")
 
 [node name="BattleCamera" parent="." instance=ExtResource("3_cam")]
-target_path = NodePath("../Actors/LuffyPlayer")
+target_path = NodePath("../Actors/HubAvatar")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

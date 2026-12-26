@@ -137,6 +137,20 @@ var _result_title_lbl: Label = null
 var _result_info_lbl: Label = null
 
 var _title_lbl: Label = null
+var _player_port_panel: PanelContainer = null
+var _player_port_rect: TextureRect = null
+var _hp_ghost: ColorRect = null
+var _hp_ghost_pct: float = 1.0
+var _hp_pct_now: float = 1.0
+var _power_lv_lbl: Label = null
+var _timer_lbl: Label = null
+var _combo_sub_lbl: Label = null
+var _combo_dmg_total: float = 0.0
+var _combo_scale_now: float = 1.0
+var _boss_hp_ghost: ColorRect = null
+var _boss_hp_pct: float = 1.0
+var _boss_hp_ghost_pct: float = 1.0
+var _portrait_cache: Dictionary = {}
 var _help_lbl: Label = null
 var _mode_btn: Button = null
 var _form_btn: Button = null
@@ -236,6 +250,7 @@ func _ready() -> void:
 	_backdrop.accent_color = td.accent
 	add_child(_backdrop)
 	_backdrop._camera = _cam
+	_backdrop.set_universe_theme(td.slug)
 	RenderingServer.set_default_clear_color(Color(0.02, 0.03, 0.07, 1.0))
 
 	_bg_dim = ColorRect.new()
@@ -324,8 +339,27 @@ func _build_hud() -> void:
 	root.add_child(_cutin_node)
 	root.move_child(_cutin_node, 0)
 
+	_player_port_panel = PanelContainer.new()
+	_player_port_panel.position = Vector2(18, 12)
+	_player_port_panel.size = Vector2(64, 64)
+	_player_port_panel.custom_minimum_size = Vector2(64, 64)
+	var pp_st := StyleBoxFlat.new()
+	pp_st.bg_color = Color(0.04, 0.05, 0.12, 0.92)
+	pp_st.border_color = Color(0.35, 0.85, 1.0, 0.92)
+	pp_st.set_border_width_all(2)
+	pp_st.set_corner_radius_all(8)
+	pp_st.set_content_margin_all(2)
+	_player_port_panel.add_theme_stylebox_override("panel", pp_st)
+	root.add_child(_player_port_panel)
+
+	_player_port_rect = TextureRect.new()
+	_player_port_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_player_port_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_player_port_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_player_port_panel.add_child(_player_port_rect)
+
 	_title_lbl = Label.new()
-	_title_lbl.position = Vector2(20, 12)
+	_title_lbl.position = Vector2(92, 9)
 	_title_lbl.add_theme_font_size_override("font_size", 15)
 	_title_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 	_title_lbl.add_theme_constant_override("outline_size", 5)
@@ -362,40 +396,71 @@ func _build_hud() -> void:
 	_form_tabs_box.add_theme_constant_override("separation", 6)
 	root.add_child(_form_tabs_box)
 
+	var hp_frame := ColorRect.new()
+	hp_frame.position = Vector2(90, 32)
+	hp_frame.size = Vector2(304, 24)
+	hp_frame.color = Color(0.05, 0.06, 0.12, 0.92)
+	hp_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(hp_frame)
+
+	_hp_ghost = ColorRect.new()
+	_hp_ghost.position = Vector2(2, 2)
+	_hp_ghost.size = Vector2(300, 20)
+	_hp_ghost.color = Color(1.0, 0.85, 0.35, 0.90)
+	_hp_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hp_frame.add_child(_hp_ghost)
+
 	_hp_bar = ProgressBar.new()
-	_hp_bar.position = Vector2(20, 40)
-	_hp_bar.size = Vector2(320, 20)
-	_hp_bar.custom_minimum_size = Vector2(320, 20)
+	_hp_bar.position = Vector2(92, 34)
+	_hp_bar.size = Vector2(300, 20)
+	_hp_bar.custom_minimum_size = Vector2(300, 20)
 	var hp_bg := StyleBoxFlat.new()
-	hp_bg.bg_color = Color(0.08, 0.1, 0.14, 0.88)
-	hp_bg.set_corner_radius_all(4)
+	hp_bg.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	hp_bg.set_corner_radius_all(3)
 	var hp_fg := StyleBoxFlat.new()
-	hp_fg.bg_color = Color(0.18, 0.88, 0.42, 1.0)
-	hp_fg.set_corner_radius_all(4)
+	hp_fg.bg_color = Color(0.18, 0.90, 0.44, 1.0)
+	hp_fg.set_corner_radius_all(3)
 	_hp_bar.add_theme_stylebox_override("background", hp_bg)
 	_hp_bar.add_theme_stylebox_override("fill", hp_fg)
 	root.add_child(_hp_bar)
 
 	_power_bar = ProgressBar.new()
-	_power_bar.position = Vector2(20, 68)
-	_power_bar.size = Vector2(280, 14)
-	_power_bar.custom_minimum_size = Vector2(280, 14)
+	_power_bar.position = Vector2(92, 61)
+	_power_bar.size = Vector2(246, 14)
+	_power_bar.custom_minimum_size = Vector2(246, 14)
 	_power_bar.show_percentage = false
 	_power_bar.add_theme_font_size_override("font_size", 6)
 	var pw_bg := StyleBoxFlat.new()
-	pw_bg.bg_color = Color(0.06, 0.08, 0.14, 0.88)
+	pw_bg.bg_color = Color(0.06, 0.08, 0.14, 0.92)
 	pw_bg.set_content_margin_all(0)
 	pw_bg.set_corner_radius_all(3)
 	var pw_fg := StyleBoxFlat.new()
-	pw_fg.bg_color = Color(0.18, 0.78, 1.0, 1.0)
+	pw_fg.bg_color = Color(0.18, 0.80, 1.0, 1.0)
 	pw_fg.set_content_margin_all(0)
 	pw_fg.set_corner_radius_all(3)
 	_power_bar.add_theme_stylebox_override("background", pw_bg)
 	_power_bar.add_theme_stylebox_override("fill", pw_fg)
 	root.add_child(_power_bar)
 
+	for div_x in [82.0, 164.0]:
+		var tk := ColorRect.new()
+		tk.position = Vector2(div_x, 0.0)
+		tk.size = Vector2(2.0, 14.0)
+		tk.color = Color(0.02, 0.03, 0.07, 0.90)
+		tk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_power_bar.add_child(tk)
+
+	_power_lv_lbl = Label.new()
+	_power_lv_lbl.position = Vector2(346, 59)
+	_power_lv_lbl.text = "LV.3"
+	_power_lv_lbl.add_theme_font_size_override("font_size", 14)
+	_power_lv_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.25))
+	_power_lv_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_power_lv_lbl.add_theme_constant_override("outline_size", 4)
+	root.add_child(_power_lv_lbl)
+
 	_move_lbl = Label.new()
-	_move_lbl.position = Vector2(20, 96)
+	_move_lbl.position = Vector2(20, 86)
 	_move_lbl.text = "Chiêu: -"
 	_move_lbl.add_theme_font_size_override("font_size", 14)
 	_move_lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.56))
@@ -404,7 +469,7 @@ func _build_hud() -> void:
 	root.add_child(_move_lbl)
 
 	var sub_btns := HBoxContainer.new()
-	sub_btns.position = Vector2(20, 122)
+	sub_btns.position = Vector2(20, 112)
 	sub_btns.add_theme_constant_override("separation", 6)
 	root.add_child(sub_btns)
 
@@ -439,19 +504,47 @@ func _build_hud() -> void:
 	_wave_lbl.add_theme_constant_override("outline_size", 5)
 	root.add_child(_wave_lbl)
 
+	_timer_lbl = Label.new()
+	_timer_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_timer_lbl.offset_left = -64.0
+	_timer_lbl.offset_right = 64.0
+	_timer_lbl.offset_top = 12.0
+	_timer_lbl.offset_bottom = 46.0
+	_timer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_timer_lbl.add_theme_font_size_override("font_size", 26)
+	_timer_lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.72))
+	_timer_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_timer_lbl.add_theme_constant_override("outline_size", 7)
+	_timer_lbl.visible = false
+	root.add_child(_timer_lbl)
+
 	_combo_lbl = Label.new()
 	_combo_lbl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_combo_lbl.offset_left = -360.0
-	_combo_lbl.offset_right = -36.0
-	_combo_lbl.offset_top = 56.0
-	_combo_lbl.offset_bottom = 128.0
-	_combo_lbl.pivot_offset = Vector2(324.0, 32.0)
+	_combo_lbl.offset_right = -28.0
+	_combo_lbl.offset_top = 82.0
+	_combo_lbl.offset_bottom = 148.0
+	_combo_lbl.pivot_offset = Vector2(332.0, 32.0)
 	_combo_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_combo_lbl.add_theme_font_size_override("font_size", 46)
 	_combo_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 	_combo_lbl.add_theme_constant_override("outline_size", 8)
 	_combo_lbl.visible = false
 	root.add_child(_combo_lbl)
+
+	_combo_sub_lbl = Label.new()
+	_combo_sub_lbl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_combo_sub_lbl.offset_left = -360.0
+	_combo_sub_lbl.offset_right = -30.0
+	_combo_sub_lbl.offset_top = 138.0
+	_combo_sub_lbl.offset_bottom = 162.0
+	_combo_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_combo_sub_lbl.add_theme_font_size_override("font_size", 15)
+	_combo_sub_lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.52))
+	_combo_sub_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_combo_sub_lbl.add_theme_constant_override("outline_size", 5)
+	_combo_sub_lbl.visible = false
+	root.add_child(_combo_sub_lbl)
 
 	_toast_lbl = Label.new()
 	_toast_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -526,6 +619,12 @@ func _build_hud() -> void:
 	bhp_bg.color = Color(0.08, 0.03, 0.05, 0.92)
 	bhp_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b_wrap.add_child(bhp_bg)
+	_boss_hp_ghost = ColorRect.new()
+	_boss_hp_ghost.position = Vector2(2, 2)
+	_boss_hp_ghost.size = Vector2(576, 10)
+	_boss_hp_ghost.color = Color(1.0, 0.92, 0.52, 0.90)
+	_boss_hp_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bhp_bg.add_child(_boss_hp_ghost)
 	_boss_hp_fill = ColorRect.new()
 	_boss_hp_fill.position = Vector2(2, 2)
 	_boss_hp_fill.size = Vector2(576, 10)
@@ -594,7 +693,7 @@ func _build_hud() -> void:
 	root.add_child(_help_lbl)
 
 	_run_buffs_lbl = Label.new()
-	_run_buffs_lbl.position = Vector2(20, 154)
+	_run_buffs_lbl.position = Vector2(20, 144)
 	_run_buffs_lbl.add_theme_font_size_override("font_size", 13)
 	_run_buffs_lbl.add_theme_color_override("font_color", Color(0.55, 0.96, 0.72))
 	_run_buffs_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -708,7 +807,11 @@ func toggle_mode() -> void:
 	duel_mode = not duel_mode
 	_clear_fx()
 	_combo = 0
+	_combo_dmg_total = 0.0
+	_combo_scale_now = 1.0
 	_combo_lbl.visible = false
+	if _combo_sub_lbl != null:
+		_combo_sub_lbl.visible = false
 	_spawn_player()
 	_spawn_wave(1)
 	_refresh_fighter_hud()
@@ -760,10 +863,18 @@ func _refresh_fighter_hud() -> void:
 	if _title_lbl != null:
 		_title_lbl.text = "%s" % td.char_name.to_upper()
 		_title_lbl.add_theme_color_override("font_color", td.accent.lightened(0.25))
+	if _player_port_panel != null:
+		var ps := _player_port_panel.get_theme_stylebox("panel") as StyleBoxFlat
+		if ps != null:
+			ps.border_color = td.accent.lightened(0.2)
+	if _player_port_rect != null:
+		_player_port_rect.texture = _get_portrait_tex(td)
 	if _combo_lbl != null:
 		_combo_lbl.add_theme_color_override("font_color", td.accent.lightened(0.2))
 	if _backdrop != null:
-		_backdrop.accent_color = td.accent
+		_backdrop.set_universe_theme(td.slug)
+	if _timer_lbl != null:
+		_timer_lbl.visible = (arena_mode != "free")
 	if _mode_btn != null:
 		_mode_btn.visible = (arena_mode == "free")
 		_mode_btn.text = "[M] %s" % ("1v1 Boss" if duel_mode else "3 Quái")
@@ -814,7 +925,11 @@ func switch_fighter(idx: int, form_idx: int = 0) -> void:
 	roster_data[idx] = td
 	_clear_fx()
 	_combo = 0
+	_combo_dmg_total = 0.0
+	_combo_scale_now = 1.0
 	_combo_lbl.visible = false
+	if _combo_sub_lbl != null:
+		_combo_sub_lbl.visible = false
 	if _move_lbl != null:
 		_move_lbl.text = "Chiêu: -"
 	_prewarm_vfx_and_fighter(td)
@@ -856,10 +971,17 @@ func _spawn_player() -> void:
 	player.hp_changed.connect(func(c: float, m: float) -> void:
 		_hp_bar.max_value = m
 		_hp_bar.value = c
+		_hp_pct_now = clampf(c / maxf(1.0, m), 0.0, 1.0)
+		if _hp_pct_now > _hp_ghost_pct:
+			_hp_ghost_pct = _hp_pct_now
 	)
 	player.power_changed.connect(func(c: float, m: float) -> void:
 		_power_bar.max_value = m
 		_power_bar.value = c
+		if _power_lv_lbl != null:
+			var lv := int(floor(c / 1000.0))
+			_power_lv_lbl.text = "LV.%d" % lv
+			_power_lv_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.25) if lv >= 3 else (Color(0.35, 0.92, 1.0) if lv >= 1 else Color(0.68, 0.72, 0.80)))
 	)
 	player.move_started.connect(func(_mid: String, lbl: String) -> void:
 		_move_lbl.text = "Chiêu: %s" % lbl
@@ -868,8 +990,12 @@ func _spawn_player() -> void:
 		player.defeated.connect(_on_player_defeated)
 	_hp_bar.max_value = player.max_hp
 	_hp_bar.value = player.hp
+	_hp_pct_now = 1.0
+	_hp_ghost_pct = 1.0
 	_power_bar.max_value = player.max_power
 	_power_bar.value = player.power
+	if _power_lv_lbl != null:
+		_power_lv_lbl.text = "LV.%d" % int(floor(player.power / 1000.0))
 
 
 func _spawn_wave(num: int) -> void:
@@ -882,6 +1008,8 @@ func _spawn_wave(num: int) -> void:
 			e.queue_free()
 	enemies.clear()
 	active_boss = null
+	if _backdrop != null:
+		_backdrop.set_phase2_mood(false)
 
 	if arena_mode == "dungeon" and run_stage < 2:
 		duel_mode = false
@@ -940,6 +1068,8 @@ func _spawn_wave(num: int) -> void:
 		active_boss = b
 		if has_node("/root/AudioManager"):
 			get_node("/root/AudioManager").set_music_state(AudioManager.MusicState.BOSS_P1)
+		if _backdrop != null:
+			_backdrop.set_universe_theme(btd.slug)
 		if _boss_hud != null:
 			_boss_hud.visible = true
 			var diff_tag := " [LUYỆN TẬP]" if run_diff == 0 else (" [ÁC MỘNG]" if run_diff == 2 else "")
@@ -994,8 +1124,11 @@ func _spawn_wave(num: int) -> void:
 
 
 func _on_boss_hp_changed(c: float, m: float) -> void:
+	_boss_hp_pct = clampf(c / maxf(1.0, m), 0.0, 1.0)
+	if _boss_hp_pct > _boss_hp_ghost_pct:
+		_boss_hp_ghost_pct = _boss_hp_pct
 	if _boss_hp_fill != null:
-		_boss_hp_fill.size.x = 576.0 * clampf(c / maxf(1.0, m), 0.0, 1.0)
+		_boss_hp_fill.size.x = 576.0 * _boss_hp_pct
 
 
 func _on_boss_armor_changed(c: float, m: float) -> void:
@@ -1080,6 +1213,8 @@ func on_soft_land(f: TimelineFighter25D, speed: float = 260.0) -> void:
 func on_boss_phase2(b: TimelineFighter25D) -> void:
 	if arena_mode != "free" and has_node("/root/AudioManager"):
 		get_node("/root/AudioManager").set_music_state(AudioManager.MusicState.BOSS_P2)
+	if _backdrop != null:
+		_backdrop.set_phase2_mood(true)
 	trigger_impact_frame(4)
 	trigger_flash(Color(1.0, 0.25, 0.22, 0.72), 12)
 	trigger_shake(16.0, 20)
@@ -1195,7 +1330,11 @@ func _input(event: InputEvent) -> void:
 			if arena_mode == "free":
 				_clear_fx()
 				_combo = 0
+				_combo_dmg_total = 0.0
+				_combo_scale_now = 1.0
 				_combo_lbl.visible = false
+				if _combo_sub_lbl != null:
+					_combo_sub_lbl.visible = false
 				_spawn_player()
 				_spawn_wave(1)
 		KEY_E: player.jump()
@@ -1313,7 +1452,17 @@ func spawn_damage_number(world_pos: Vector2, dmg: float, col: Color = Color(1.0,
 
 func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing: float, attacker_data: TimelineData = null) -> bool:
 	var src_td := attacker_data if attacker_data != null else td
-	var dmg := float(cfg.get("dmg", 25.0))
+	var base_dmg := float(cfg.get("dmg", 25.0))
+	var dmg := base_dmg
+	if target.is_enemy and _combo >= 2:
+		var mv_cost := 0
+		if is_instance_valid(player) and not player.current_move.is_empty() and src_td == td:
+			mv_cost = int(src_td.get_move(player.current_move).get("power_cost", 0))
+		var floor_s := 0.62 if (mv_cost >= 2000) else (0.55 if (mv_cost >= 1000 or base_dmg >= 90.0) else 0.40)
+		_combo_scale_now = clampf(1.0 - float(_combo - 1) * 0.032, floor_s, 1.0)
+		dmg *= _combo_scale_now
+	elif target.is_enemy:
+		_combo_scale_now = 1.0
 	if arena_mode != "free" and target.is_enemy and has_node("/root/GameManager"):
 		dmg *= float(get_node("/root/GameManager").damage_multiplier)
 	var ok := target.take_hit(
@@ -1367,10 +1516,15 @@ func _register_hit(target: TimelineFighter25D, cfg: Dictionary, attacker_facing:
 
 	_combo += 1
 	_run_max_combo = maxi(_run_max_combo, _combo)
+	var dealt_final := dmg * (1.35 if bool(res.get("counter", false)) else 1.0)
+	_combo_dmg_total += dealt_final
 	_combo_timer = 2.2
 	_combo_lbl.visible = true
 	_combo_lbl.text = "%d HIT" % _combo
 	_combo_lbl.scale = Vector2(1.26, 1.26)
+	if _combo_sub_lbl != null:
+		_combo_sub_lbl.visible = true
+		_combo_sub_lbl.text = "%d DMG  •  %d%%" % [int(round(_combo_dmg_total)), int(round(_combo_scale_now * 100.0))]
 	var sp := str(cfg.get("spark", ""))
 	if not sp.is_empty():
 		var sc := float(cfg.get("spark_sc", 0.5))
@@ -1855,6 +2009,17 @@ func step_60hz(dt: float) -> void:
 
 	if arena_mode != "free":
 		_run_time += dt
+		if _timer_lbl != null:
+			var secs := int(_run_time)
+			_timer_lbl.text = "%02d:%02d" % [secs / 60, secs % 60]
+
+	# Delayed Arcade damage drain ghost bars (player & boss)
+	if _hp_ghost != null:
+		_hp_ghost_pct = lerpf(_hp_ghost_pct, _hp_pct_now, 0.08) if _hp_ghost_pct > _hp_pct_now else _hp_pct_now
+		_hp_ghost.size.x = 300.0 * clampf(_hp_ghost_pct, 0.0, 1.0)
+	if _boss_hp_ghost != null:
+		_boss_hp_ghost_pct = lerpf(_boss_hp_ghost_pct, _boss_hp_pct, 0.08) if _boss_hp_ghost_pct > _boss_hp_pct else _boss_hp_pct
+		_boss_hp_ghost.size.x = 576.0 * clampf(_boss_hp_ghost_pct, 0.0, 1.0)
 
 	if _assist_cd > 0.0:
 		_assist_cd = maxf(0.0, _assist_cd - dt)
@@ -1932,7 +2097,11 @@ func step_60hz(dt: float) -> void:
 		_combo_lbl.scale = _combo_lbl.scale.lerp(Vector2.ONE, 0.22)
 		if _combo_timer <= 0.0:
 			_combo = 0
+			_combo_dmg_total = 0.0
+			_combo_scale_now = 1.0
 			_combo_lbl.visible = false
+			if _combo_sub_lbl != null:
+				_combo_sub_lbl.visible = false
 
 	if _toast_timer > 0.0:
 		_toast_timer -= dt
@@ -2015,6 +2184,9 @@ func step_60hz(dt: float) -> void:
 func _get_portrait_tex(src_td: TimelineData) -> Texture2D:
 	if src_td == null:
 		return null
+	if _portrait_cache.has(src_td.slug):
+		return _portrait_cache[src_td.slug]
+	var out_tex: Texture2D = null
 	for k in ["9000,5", "9000,2", "9000,3", "9000,6", "9000,1", "9000,0"]:
 		if src_td.sprites.has(k):
 			var tex := src_td.get_texture(k)
@@ -2022,18 +2194,66 @@ func _get_portrait_tex(src_td: TimelineData) -> Texture2D:
 				var tw := tex.get_width()
 				var th := tex.get_height()
 				if th > 0 and float(tw) / float(th) > 2.1:
-					var at := AtlasTexture.new()
-					at.atlas = tex
-					var cw := minf(float(tw), float(th) * 1.75)
-					at.region = Rect2((float(tw) - cw) * 0.52, 0.0, cw, float(th))
-					return at
-				return tex
-	return null
+					var cw := mini(tw, int(round(float(th) * 1.75)))
+					var cx := int(round(float(tw - cw) * 0.52))
+					var raw_im := tex.get_image()
+					if raw_im != null and not raw_im.is_empty():
+						var crop := raw_im.get_region(Rect2i(cx, 0, cw, th))
+						crop.convert(Image.FORMAT_RGBA8)
+						_strip_outer_white(crop)
+						out_tex = ImageTexture.create_from_image(crop)
+					else:
+						var at := AtlasTexture.new()
+						at.atlas = tex
+						at.region = Rect2(float(cx), 0.0, float(cw), float(th))
+						out_tex = at
+				else:
+					out_tex = tex
+				break
+	_portrait_cache[src_td.slug] = out_tex
+	return out_tex
+
+
+func _strip_outer_white(im: Image) -> void:
+	var w := im.get_width()
+	var h := im.get_height()
+	if w <= 2 or h <= 2:
+		return
+	var visited := PackedByteArray()
+	visited.resize(w * h)
+	var queue: Array[Vector2i] = []
+	for x in w:
+		queue.append(Vector2i(x, 0))
+		queue.append(Vector2i(x, h - 1))
+	for y in h:
+		queue.append(Vector2i(0, y))
+		queue.append(Vector2i(w - 1, y))
+	var head := 0
+	while head < queue.size():
+		var p := queue[head]
+		head += 1
+		if p.x < 0 or p.y < 0 or p.x >= w or p.y >= h:
+			continue
+		var idx := p.y * w + p.x
+		if visited[idx] != 0:
+			continue
+		visited[idx] = 1
+		var c := im.get_pixel(p.x, p.y)
+		if c.a < 0.05 or (c.r > 0.88 and c.g > 0.88 and c.b > 0.88):
+			im.set_pixel(p.x, p.y, Color(c.r, c.g, c.b, 0.0))
+			queue.append(Vector2i(p.x + 1, p.y))
+			queue.append(Vector2i(p.x - 1, p.y))
+			queue.append(Vector2i(p.x, p.y + 1))
+			queue.append(Vector2i(p.x, p.y - 1))
 
 
 func _run_boss_intro(btd: TimelineData) -> void:
 	if _dialogue_ui == null:
 		return
+	_impact_ticks = 0
+	if _impact_rect != null:
+		_impact_rect.visible = false
+		_impact_mat.set_shader_parameter("strength", 0.0)
 	_intro_active = true
 	var p_tex := _get_portrait_tex(td)
 	var b_tex := _get_portrait_tex(btd)

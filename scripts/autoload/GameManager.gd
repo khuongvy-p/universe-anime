@@ -47,16 +47,29 @@ func ensure_characters_loaded() -> void:
 
 
 func _init_characters() -> void:
-	var paths := [
-		LUFFY_DATA_PATH,
-		"res://data/characters/boruto.tres",
-		"res://data/characters/gojo_satoru.tres",
-		"res://data/characters/yuno_royal_knight.tres",
+	# Lightweight metadata-only definitions (zero legacy SpriteFrames/VFX preload!).
+	# Combat scenes load exact TimelineData sprites lazily on demand.
+	var defs := [
+		["Luffy Gear 5", CharacterData.UniverseId.ONE_PIECE, 150.0, 290.0, 10.0, 100.0, "BAJRANG GUN!", "Rubber Ray", 1.05, 220.0, 430.0, Color(1.0, 0.9, 0.28, 1.0)],
+		["Boruto Uzumaki", CharacterData.UniverseId.BORUTO, 140.0, 325.0, 11.0, 100.0, "UZUHIKO RASENGAN!", "Vanishing Rasengan", 1.24, 235.0, 420.0, Color(0.3, 0.92, 1.0, 1.0)],
+		["Gojo Satoru", CharacterData.UniverseId.JUJUTSU_KAISEN, 155.0, 310.0, 13.0, 100.0, "HOLLOW PURPLE!", "Reversal: Red", 1.08, 300.0, 435.0, Color(0.75, 0.3, 1.0, 1.0)],
+		["Yuno Royal Knight", CharacterData.UniverseId.BLACK_CLOVER, 145.0, 335.0, 12.0, 100.0, "SPIRIT STORM!", "Spirit Wind Slash", 1.16, 240.0, 490.0, Color(0.25, 1.0, 0.55, 1.0)],
 	]
-	for path in paths:
-		var cd := load(path) as CharacterData
-		if cd:
-			all_characters.append(cd)
+	for d in defs:
+		var cd := CharacterData.new()
+		cd.character_name = d[0]
+		cd.universe_id = d[1]
+		cd.max_hp = d[2]
+		cd.move_speed = d[3]
+		cd.base_damage = d[4]
+		cd.max_energy = d[5]
+		cd.ultimate_title = d[6]
+		cd.skill_name = d[7]
+		cd.attack_speed_base = d[8]
+		cd.dodge_range = d[9]
+		cd.launcher_z = d[10]
+		cd.accent_color = d[11]
+		all_characters.append(cd)
 
 
 func _init_soul_orbs() -> void:
