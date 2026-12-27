@@ -117,8 +117,41 @@ var _enemy_hp_bg: ColorRect = null
 var _enemy_hp_fill: ColorRect = null
 var _enemy_arm_fill: ColorRect = null
 var _boss_aura: Node2D = null
+var _dahana_shield: Node2D = null
 var _phase2_triggered: bool = false
 var dead: bool = false
+
+
+class DahanaShieldAura extends Node2D:
+	var ratio: float = 1.0
+
+	func _draw() -> void:
+		var t: float = Time.get_ticks_msec() * 0.008
+		var rx: float = 68.0 + sin(t) * 2.0
+		var ry: float = 86.0 + cos(t * 0.9) * 2.0
+		var low: bool = ratio < 0.35
+		var pulse: float = (0.78 + 0.22 * sin(t * 3.5)) if low else (0.86 + 0.14 * sin(t * 1.3))
+		var fill_col := Color(1.0, 0.42 if low else 0.72, 0.16 if low else 0.26, 0.16 * pulse)
+		var rim_col := Color(1.0, 0.36 if low else 0.84, 0.18 if low else 0.32, 0.86 * pulse)
+		var pts := PackedVector2Array()
+		for i in 33:
+			var a: float = TAU * float(i) / 32.0
+			pts.append(Vector2(cos(a) * rx, sin(a) * ry))
+		draw_colored_polygon(pts, fill_col)
+		draw_polyline(pts, Color(rim_col.r, rim_col.g, rim_col.b, rim_col.a * 0.38), 10.0)
+		draw_polyline(pts, rim_col, 3.0)
+		# Crisp specular dome highlight arc top-left (matches Dahana golden bubble shield!)
+		var arc := PackedVector2Array()
+		for s in 11:
+			var a2: float = lerpf(-2.45, -1.35, float(s) / 10.0)
+			arc.append(Vector2(cos(a2) * rx * 0.84, sin(a2) * ry * 0.84))
+		draw_polyline(arc, Color(1.0, 0.98, 0.84, 0.72 * pulse), 4.0)
+		# Thin glowing golden rim around bottom edge
+		var bot := PackedVector2Array()
+		for s2 in 13:
+			var a3: float = lerpf(0.35, 2.79, float(s2) / 12.0)
+			bot.append(Vector2(cos(a3) * rx * 0.94, sin(a3) * ry * 0.94))
+		draw_polyline(bot, Color(1.0, 0.86, 0.40, 0.45 * pulse), 2.5)
 
 var _shadow: Sprite2D = null
 var _pivot: Node2D = null
@@ -138,7 +171,7 @@ func setup(td: TimelineData, p_arena, enemy_mode: bool = false, start_tint: Colo
 	base_tint = start_tint
 	max_hp = hp_override if hp_override > 0.0 else td.max_hp
 	hp = max_hp
-	max_armor = 360.0 if is_boss else (160.0 if mob_archetype == "shield" else 0.0)
+	max_armor = 360.0 if is_boss else (180.0 if enemy_kit == "dahana" else (160.0 if mob_archetype == "shield" else 0.0))
 	armor = max_armor
 	match mob_archetype:
 		"grunt": _arch_scale = 0.92
@@ -229,6 +262,12 @@ func setup(td: TimelineData, p_arena, enemy_mode: bool = false, start_tint: Colo
 	if is_boss:
 		_boss_aura = _make_boss_aura(Color(0.95, 0.18, 0.3, 0.0))
 		_pivot.add_child(_boss_aura)
+
+	if enemy_kit == "dahana":
+		_dahana_shield = DahanaShieldAura.new()
+		_dahana_shield.position = Vector2(0.0, -78.0)
+		_dahana_shield.z_index = 6
+		_pivot.add_child(_dahana_shield)
 
 	play_anim(data.idle_anim)
 	hp_changed.emit(hp, max_hp)
@@ -468,14 +507,21 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 		if combo_reset_ticks == 0:
 			combo_hits_taken = 0
 
-	# Boss Super Armor regeneration (Luffy bruiser recovers slightly faster!)
-	if is_boss and max_armor > 0.0 and guard_broken_ticks <= 0:
+	# Boss / Dahana Golden Shield Super Armor regeneration (Luffy bruiser recovers slightly faster!)
+	if (is_boss or enemy_kit == "dahana") and max_armor > 0.0 and guard_broken_ticks <= 0:
 		if armor_regen_ticks > 0:
 			armor_regen_ticks -= 1
 		elif armor < max_armor:
 			var regen_rate := 34.0 if (data != null and data.slug == "luffy") else 26.0
 			armor = minf(max_armor, armor + regen_rate * dt)
 			armor_changed.emit(armor, max_armor)
+
+	if _dahana_shield != null:
+		var show_sh: bool = (enemy_kit == "dahana" and armor > 0.0 and not dead and guard_broken_ticks <= 0)
+		_dahana_shield.visible = show_sh
+		if show_sh:
+			(_dahana_shield as DahanaShieldAura).ratio = armor / maxf(1.0, max_armor)
+			_dahana_shield.queue_redraw()
 
 	# Visual tint feedback (gold on armor tank, red telegraph, white hit flash)
 	if palfx_ticks > 0:
@@ -1261,8 +1307,8 @@ func take_hit(dmg: float, attacker_facing: float, kb_x: float, launch_y: float, 
 			arena.on_boss_phase2(self)
 		return true
 
-	# 4. BOSS SUPER ARMOR ABSORPTION (takes damage, refuses flinch until broken!)
-	if is_boss and max_armor > 0.0 and armor > 0.0 and guard_broken_ticks <= 0 and hp > 0.0:
+	# 4. BOSS / DAHANA GOLDEN SHIELD SUPER ARMOR ABSORPTION (takes damage, refuses flinch until broken!)
+	if (is_boss or enemy_kit == "dahana") and max_armor > 0.0 and armor > 0.0 and guard_broken_ticks <= 0 and hp > 0.0:
 		var ad := (final_dmg * (1.8 if (launch_y >= 300.0 or dmg >= 55.0) else 0.9)) if armor_dmg < 0.0 else armor_dmg
 		armor = maxf(0.0, armor - ad)
 		armor_regen_ticks = 140
