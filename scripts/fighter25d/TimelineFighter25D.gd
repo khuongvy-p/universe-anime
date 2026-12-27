@@ -20,10 +20,14 @@ const ENEMY_KITS_SCRIPT := preload("res://scripts/fighter25d/EnemyBossKits.gd")
 
 var mob_archetype: String = "" # "" | "grunt" | "ranger" | "shield" | "bomber"
 var enemy_kit: String = "" # "" | "asura" | "dahana" | "muno"
-var _kit_cd: int = 24
+var _kit_cd: int = 42
 var _kit_state: String = ""
 var _kit_ticks: int = 0
 var _kit_phase2: bool = false
+var _kit_last_move: String = ""
+var _kit_neutral_mode: String = "stalk"
+var _kit_neutral_ticks: int = 0
+var _kit_warn_glow: float = 0.0
 var _bomb_armed: bool = false
 var _bomb_ticks: int = 0
 var _arch_lbl: Label = null
@@ -409,6 +413,8 @@ func _reset_combo_state() -> void:
 
 func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	if dead:
+		if not enemy_kit.is_empty():
+			_step_anim()
 		return
 	vanish_cd = maxi(0, vanish_cd - 1)
 	perfect_counter_ticks = maxi(0, perfect_counter_ticks - 1)
@@ -485,7 +491,8 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	elif _sprite != null:
 		var z_t := clampf(remap(global_position.y, -60.0, 230.0, 0.0, 1.0), 0.0, 1.0)
 		var shade := lerpf(0.88, 1.0, z_t)
-		_sprite.modulate = Color(base_tint.r * shade, base_tint.g * shade, base_tint.b * shade, base_tint.a)
+		var wg := _kit_warn_glow
+		_sprite.modulate = Color(base_tint.r * shade + wg * 0.65, base_tint.g * shade + wg * 0.35, base_tint.b * shade + wg * 0.12, base_tint.a)
 
 	if _boss_aura != null and _boss_aura.get_child_count() > 0:
 		var au := _boss_aura.get_child(0) as Sprite2D
@@ -558,6 +565,10 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 	if guard_broken_ticks > 0:
 		guard_broken_ticks -= 1
 		is_guarding = false
+		_kit_warn_glow = 0.0
+		if not enemy_kit.is_empty() and _kit_state != "transform":
+			_kit_state = ""
+			_kit_cd = maxi(_kit_cd, 48)
 		kb_vel = kb_vel.move_toward(Vector2.ZERO, 800.0 * dt)
 		global_position += kb_vel * dt
 		_clamp_to_arena()
@@ -567,7 +578,7 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 		if guard_broken_ticks == 0 and hp > 0.0:
 			armor = max_armor
 			armor_changed.emit(armor, max_armor)
-			force_anim(data.idle_anim)
+			force_anim("p2_idle" if (enemy_kit == "asura" and _kit_phase2) else data.idle_anim)
 		return
 
 	if blockstun_ticks > 0:
@@ -596,6 +607,10 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 
 	if hurt_ticks > 0:
 		hurt_ticks -= 1
+		_kit_warn_glow = 0.0
+		if not enemy_kit.is_empty() and _kit_state != "transform":
+			_kit_state = ""
+			_kit_cd = maxi(_kit_cd, 32)
 		kb_vel = kb_vel.move_toward(Vector2.ZERO, 580.0 * dt if height > 2.0 else 760.0 * dt)
 		global_position += kb_vel * dt
 		_clamp_to_arena()
@@ -607,7 +622,7 @@ func step_tick(dt: float, move_input: Vector2 = Vector2.ZERO) -> void:
 		_step_anim()
 		if hurt_ticks == 0 and height <= 1.0:
 			_reset_combo_state()
-			force_anim(data.idle_anim)
+			force_anim("p2_idle" if (enemy_kit == "asura" and _kit_phase2) else data.idle_anim)
 		return
 
 	# Enemy / Boss AI brain
@@ -1302,9 +1317,13 @@ func take_hit(dmg: float, attacker_facing: float, kb_x: float, launch_y: float, 
 
 	if hp <= 0.0:
 		dead = true
+		_kit_state = ""
+		_kit_warn_glow = 0.0
+		if not enemy_kit.is_empty() and not data.down_anim.is_empty():
+			force_anim(data.down_anim)
 		defeated.emit(self)
 		var tw := create_tween()
-		tw.tween_property(self, "modulate:a", 0.0, 0.85 if is_boss else 0.45)
+		tw.tween_property(self, "modulate:a", 0.0, 1.35 if enemy_kit == "asura" else (0.95 if not enemy_kit.is_empty() else (0.85 if is_boss else 0.45)))
 		tw.tween_callback(queue_free)
 	return true
 
@@ -1317,9 +1336,15 @@ func _clamp_to_arena() -> void:
 func _update_visual_pos() -> void:
 	var z_t := clampf(remap(global_position.y, -60.0, 230.0, 0.0, 1.0), 0.0, 1.0)
 	var depth_s := lerpf(0.88, 1.08, z_t) * _arch_scale
+	var hover_y: float = (sin(Time.get_ticks_msec() * 0.0042) * 5.0 - 4.0) if (enemy_kit == "dahana" and not dead and height <= 1.0) else 0.0
 	if _pivot != null:
-		_pivot.position = Vector2(0.0, -height)
+		_pivot.position = Vector2(0.0, -height + hover_y)
 		_pivot.scale = squash_scale * depth_s
+	if _sprite != null and not _anim_frames.is_empty():
+		var fr_c: Dictionary = _anim_frames[clampi(_anim_idx, 0, _anim_frames.size() - 1)]
+		var fh_c: bool = bool(fr_c.get("fh", false))
+		var fsx_c: float = float(fr_c.get("sx", 1.0))
+		_sprite.scale.x = data.base_scale * fsx_c * facing * (-1.0 if fh_c else 1.0)
 	if _shadow != null:
 		var sh_s := clampf(1.0 - height / 360.0, 0.32, 1.0) * depth_s
 		_shadow.scale = Vector2(sh_s, sh_s)
