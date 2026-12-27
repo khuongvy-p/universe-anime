@@ -290,18 +290,21 @@ static func _step_attack_state(f, st: String, tk: int, p2: bool, spd: float, dif
 			if tk <= 0:
 				_end_attack(f, randi_range(68, 98) if p2 else randi_range(95, 132))
 
-		"asura_slam": # P1=99t, P2=84t
+		"asura_slam": # P1=99t, P2=84t — double-impact boulder crater shockwave matching Asura 57.19s + 58.51s!
 			var tot_s: int = 84 if p2 else 99
 			var el_s: int = tot_s - tk
 			f._kit_warn_glow = 0.48 if el_s < (46 if p2 else 52) else 0.0
 			f.floor_vel = Vector2.ZERO
 			if el_s == (26 if p2 else 30) and hz != null:
 				var sc_s: Color = Color(1.0, 0.22, 0.28) if p2 else Color(0.86, 0.34, 1.0)
-				hz.add_circle_blast(fpos + Vector2(float(f.facing) * 105.0, 0), 98.0, 34 if p2 else 38, 56.0 if p2 else 46.0, "quake", sc_s)
+				hz.add_circle_blast(fpos + Vector2(float(f.facing) * 105.0, 0), 102.0, 34 if p2 else 38, 56.0 if p2 else 46.0, "quake", sc_s)
 				hz.add_circle_blast(tpos + Vector2(36, 0), 86.0, 42 if p2 else 46, 52.0 if p2 else 42.0, "quake", sc_s)
 				hz.add_circle_blast(tpos + Vector2(-88, -22), 82.0, 48 if p2 else 52, 48.0, "quake", sc_s)
 			if el_s == (42 if p2 else 49):
 				f.height_vel = 360.0
+			if el_s == (68 if p2 else 78) and hz != null:
+				# Second erupting crater shockwave burst matching Asura 58.51s!
+				hz.add_circle_blast(fpos + Vector2(float(f.facing) * 60.0, 8.0), 118.0, 4, 38.0 if p2 else 28.0, "quake", Color(1.0, 0.32, 0.38) if p2 else Color(0.86, 0.34, 1.0))
 			if tk <= 0:
 				_end_attack(f, randi_range(76, 108) if p2 else randi_range(108, 145))
 

@@ -1,0 +1,145 @@
+{
+  "asura_sky_pillar": {
+    "file": "res://assets/mugen/enemy/vfx/asura_sky_pillar.png",
+    "frames": 12,
+    "fw": 144,
+    "fh": 384,
+    "ax": 72,
+    "ay": 342,
+    "fps": 22,
+    "add": true,
+    "loop": false
+  },
+  "asura_boulder_quake": {
+    "file": "res://assets/mugen/enemy/vfx/asura_boulder_quake.png",
+    "frames": 12,
+    "fw": 160,
+    "fh": 136,
+    "ax": 80,
+    "ay": 96,
+    "fps": 18,
+    "add": false,
+    "loop": false
+  },
+  "asura_diag_bolt": {
+    "file": "res://assets/mugen/enemy/vfx/asura_diag_bolt.png",
+    "frames": 8,
+    "fw": 340,
+    "fh": 96,
+    "ax": 24,
+    "ay": 48,
+    "fps": 24,
+    "add": true,
+    "loop": false
+  },
+  "dahana_fire_meteor": {
+    "file": "res://assets/mugen/enemy/vfx/dahana_fire_meteor.png",
+    "frames": 14,
+    "fw": 168,
+    "fh": 224,
+    "ax": 84,
+    "ay": 190,
+    "fps": 20,
+    "add": true,
+    "loop": false
+  },
+  "dahana_firebolt_comet": {
+    "file": "res://assets/mugen/enemy/vfx/dahana_firebolt_comet.png",
+    "frames": 8,
+    "fw": 180,
+    "fh": 64,
+    "ax": 154,
+    "ay": 32,
+    "fps": 20,
+    "add": true,
+    "loop": true
+  },
+  "dahana_flame_nova": {
+    "file": "res://assets/mugen/enemy/vfx/dahana_flame_nova.png",
+    "frames": 12,
+    "fw": 280,
+    "fh": 176,
+    "ax": 140,
+    "ay": 105,
+    "fps": 22,
+    "add": true,
+    "loop": false
+  },
+  "dahana_golden_vortex": {
+    "file": "res://assets/mugen/enemy/vfx/dahana_golden_vortex.png",
+    "frames": 10,
+    "fw": 200,
+    "fh": 144,
+    "ax": 100,
+    "ay": 100,
+    "fps": 20,
+    "add": true,
+    "loop": false
+  },
+  "dahana_shield_dome": {
+    "file": "res://assets/mugen/enemy/vfx/dahana_shield_dome.png",
+    "frames": 8,
+    "fw": 136,
+    "fh": 176,
+    "ax": 68,
+    "ay": 91,
+    "fps": 10,
+    "add": true,
+    "loop": true
+  },
+  "muno_cone_wave": {
+    "file": "res://assets/mugen/enemy/vfx/muno_cone_wave.png",
+    "frames": 10,
+    "fw": 280,
+    "fh": 176,
+    "ax": 20,
+    "ay": 88,
+    "fps": 22,
+    "add": true,
+    "loop": false
+  },
+  "muno_plasma_burst": {
+    "file": "res://assets/mugen/enemy/vfx/muno_plasma_burst.png",
+    "frames": 12,
+    "fw": 260,
+    "fh": 180,
+    "ax": 130,
+    "ay": 97,
+    "fps": 22,
+    "add": true,
+    "loop": false
+  },
+  "muno_water_geyser": {
+    "file": "res://assets/mugen/enemy/vfx/muno_water_geyser.png",
+    "frames": 12,
+    "fw": 128,
+    "fh": 152,
+    "ax": 64,
+    "ay": 126,
+    "fps": 22,
+    "add": false,
+    "loop": false
+  },
+  "muno_crosshair_warn": {
+    "file": "res://assets/mugen/enemy/vfx/muno_crosshair_warn.png",
+    "frames": 8,
+    "fw": 256,
+    "fh": 136,
+    "ax": 128,
+    "ay": 68,
+    "fps": 12,
+    "add": false,
+    "loop": true
+  },
+  "muno_mortar_drop": {
+    "file": "res://assets/mugen/enemy/vfx/muno_mortar_drop.png",
+    "frames": 8,
+    "fw": 96,
+    "fh": 200,
+    "ax": 48,
+    "ay": 174,
+    "fps": 16,
+    "add": true,
+    "loop": false
+  }
+}
